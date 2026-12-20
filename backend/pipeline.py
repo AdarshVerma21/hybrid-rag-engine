@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import asyncio
 import logging
+import re
 import time
 from pathlib import Path
 from typing import AsyncIterator, Optional
@@ -19,6 +20,23 @@ from backend.retrieval.query_rewriter import QueryRewriter
 from backend.retrieval.reranker import BGEReranker
 
 logger = logging.getLogger(__name__)
+
+# Broad document-level intents where cross-encoders (trained on factoid QA) score artificially low.
+_BROAD_INTENT_RE = re.compile(
+    r"\b("
+    r"summarize|summary|summarise|overview|tl;?dr|key\s+findings|key\s+points|"
+    r"main\s+points|main\s+ideas|highlights|compare|risks|limitations|caveats|"
+    r"what\s+is\s+(this|the)\s+(doc|document|pdf|file|paper)\s+about|"
+    r"explain\s+(this|the)\s+(doc|document|pdf|file|paper)|"
+    r"tell\s+me\s+about\s+(this|the|my)\s+(doc|document|pdf|file|paper)|"
+    r"all\s+(sections|topics|phases|steps)"
+    r")\b",
+    re.I,
+)
+
+
+def _is_broad_query(query: str) -> bool:
+    return bool(_BROAD_INTENT_RE.search(query))
 
 
 class HybridRAGPipeline:
@@ -118,12 +136,14 @@ class HybridRAGPipeline:
         )
 
         # 4. Cross-encoder rerank (top-25 -> top-5) + 0.35 abstention gate
+        # Bypass the factoid gate on broad/summary intents whenever candidate chunks exist.
+        apply_gate = not (_is_broad_query(request.query) and bool(candidates))
         rerank_result = await asyncio.to_thread(
             self.reranker.rerank,
             query=request.query,
             candidates=candidates,
             top_k=request.top_k,
-            apply_gate=True,
+            apply_gate=apply_gate,
         )
 
         # 5. Abstention short-circuit (avoids hallucination & saves LLM spend!)
@@ -241,12 +261,13 @@ class HybridRAGPipeline:
         )
 
         yield {"event": "stage", "data": {"stage": "reranking"}}
+        apply_gate = not (_is_broad_query(request.query) and bool(candidates))
         rerank_result = await asyncio.to_thread(
             self.reranker.rerank,
             query=request.query,
             candidates=candidates,
             top_k=request.top_k,
-            apply_gate=True,
+            apply_gate=apply_gate,
         )
 
         if rerank_result.abstained:
