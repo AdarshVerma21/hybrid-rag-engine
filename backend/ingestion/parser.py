@@ -206,6 +206,33 @@ class DoclingParser:
 
         flush_buffer()
 
+        # Drop tiny boilerplate/watermark fragments and merge chunks on the same page
+        # when combined size stays within max_tokens so headers/names stay with their tables.
+        cleaned = [c for c in chunks if len(c.text.strip()) >= 30 and "powered by tcpdf" not in c.text.lower()]
+        if not cleaned:
+            cleaned = chunks
+
+        merged: List[DocumentChunk] = []
+        for chunk in cleaned:
+            if (
+                merged
+                and merged[-1].page == chunk.page
+                and _estimate_tokens(merged[-1].text + "\n\n" + chunk.text) <= self.max_tokens
+            ):
+                combined_text = merged[-1].text + "\n\n" + chunk.text
+                ctype = "table" if (merged[-1].content_type == "table" or chunk.content_type == "table") else "text"
+                merged[-1] = DocumentChunk.create(
+                    text=combined_text,
+                    source=source,
+                    page=chunk.page,
+                    section=merged[-1].section if merged[-1].section != "Introduction" else chunk.section,
+                    content_type=ctype,
+                    chunk_index=merged[-1].chunk_index,
+                )
+            else:
+                merged.append(chunk)
+        chunks = merged
+
         # Fallback to full markdown export if item iteration yielded nothing
         if not chunks and hasattr(doc, "export_to_markdown"):
             logger.warning("Docling iterate_items returned 0 chunks for %s; falling back to markdown export", source)

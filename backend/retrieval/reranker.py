@@ -103,16 +103,25 @@ class BGEReranker:
         top_chunks = scored[:final_k]
         top_score = top_chunks[0].rerank_score if top_chunks else 0.0
 
+        # Cross-encoders trained on prose (e.g. ms-marco-MiniLM) often underscore Markdown tables.
+        # If the top candidate is a strong dense match containing a table, keep it grounded rather than false-abstaining.
+        top_dense = max((c.dense_score or 0.0) for c in top_chunks) if top_chunks else 0.0
+        table_rescued = (
+            apply_gate
+            and any(c.content_type == "table" for c in top_chunks[:2])
+            and top_dense >= 0.55
+        )
+
         abstained = False
         reason: Optional[str] = None
-        if apply_gate and (top_score is None or top_score < self.threshold):
+        if apply_gate and not table_rescued and (top_score is None or top_score < self.threshold):
             abstained = True
             reason = (
                 f"Insufficient evidence in indexed documents: highest cross-encoder "
                 f"relevance score ({top_score:.3f}) is below abstention threshold "
                 f"({self.threshold:.2f})."
             )
-        elif apply_gate and len(top_chunks) > 1:
+        elif apply_gate and not table_rescued and len(top_chunks) > 1:
             # Drop low-relevance secondary chunks (< 0.15) to save tokens and prevent unrelated chunk bleed
             min_secondary = min(0.15, self.threshold)
             filtered = [c for c in top_chunks if (c.rerank_score or 0.0) >= min_secondary]
