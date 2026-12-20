@@ -60,13 +60,16 @@ class HybridRAGPipeline:
         source = source_name or Path(file_path).name
         result = self.sync_manager.sync_document(source=source, chunks=chunks)
         if result.inserted > 0 or result.deleted_stale > 0:
-            self.cache.invalidate_all()
+            self.cache.invalidate_tenant(tenant_id or "default")
         return result
 
-    def delete_document(self, source: str) -> DeleteResult:
-        """Atomically delete a document from both indexes and invalidate semantic cache."""
+    def delete_document(self, source: str, tenant_id: Optional[str] = None) -> DeleteResult:
+        """Atomically delete a document from both indexes and invalidate that tenant's cache."""
         result = self.sync_manager.delete_document(source)
-        self.cache.invalidate_all()
+        if tenant_id:
+            self.cache.invalidate_tenant(tenant_id)
+        else:
+            self.cache.invalidate_all()
         return result
 
     async def query(self, request: QueryRequest) -> QueryResponse:

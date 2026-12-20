@@ -244,6 +244,43 @@ class SemanticCache:
             logger.warning("Semantic cache store failed: %s", exc)
             return False
 
+    def invalidate_tenant(self, tenant_id: str = "default") -> int:
+        """Invalidate semantic cache entries strictly for `tenant_id`, preserving other tenants."""
+        if not self.enabled or not self.ensure_index():
+            return 0
+        client = self._get_client()
+        if client is None:
+            return 0
+        try:
+            tenant_tag = _escape_tag(tenant_id or "default")
+            raw = client.execute_command(
+                "FT.SEARCH",
+                self.index_name,
+                f"@tenant_id:{{{tenant_tag}}}",
+                "NOCONTENT",
+                "LIMIT",
+                "0",
+                "1000",
+                "DIALECT",
+                "2",
+            )
+            keys = []
+            if isinstance(raw, dict):
+                for item in raw.get(b"results", raw.get("results", [])):
+                    k = item.get(b"id", item.get("id"))
+                    if k:
+                        keys.append(k)
+            elif isinstance(raw, (list, tuple)) and len(raw) > 1:
+                keys = list(raw[1:])
+            if keys:
+                deleted = int(client.delete(*keys))
+                logger.info("Invalidated %d semantic cache entries for tenant='%s'", deleted, tenant_id)
+                return deleted
+            return 0
+        except Exception as exc:
+            logger.warning("Per-tenant cache invalidation failed (%s); falling back to invalidate_all", exc)
+            return self.invalidate_all()
+
     def invalidate_all(self) -> int:
         """Flush all semantic cache entries (called automatically after document mutations)."""
         if not self.enabled:

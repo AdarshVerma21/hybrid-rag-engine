@@ -1328,7 +1328,8 @@
 
     async function deleteDoc(name) {
       try {
-        const res = await fetch(`/documents/${encodeURIComponent(name)}`, { method: "DELETE" });
+        const activeTenant = document.getElementById("tenant-id").value.trim() || "default";
+        const res = await fetch(`/documents/${encodeURIComponent(name)}?tenant_id=${encodeURIComponent(activeTenant)}`, { method: "DELETE" });
         if (!res.ok) throw new Error(await res.text());
         toast(`Deleted ${name}`);
         await refreshAll();
@@ -1349,7 +1350,8 @@
       } catch {}
 
       try {
-        const d = await fetch("/documents").then(r => r.json());
+        const activeTenant = document.getElementById("tenant-id").value.trim() || "default";
+        const d = await fetch(`/documents?tenant_id=${encodeURIComponent(activeTenant)}`).then(r => r.json());
         const docs = d.documents || {};
         const names = Object.keys(docs);
         document.getElementById("nav-doc-count").textContent = String(names.length);

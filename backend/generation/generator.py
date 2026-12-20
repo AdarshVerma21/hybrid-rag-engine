@@ -14,10 +14,13 @@ logger = logging.getLogger(__name__)
 
 # Fallback pricing table (USD per 1M tokens) if litellm.completion_cost is unavailable.
 _FALLBACK_PRICING = {
+    "gpt-oss-120b": (0.15, 0.60),
+    "gpt-oss-20b": (0.075, 0.30),
     "gpt-4o-mini": (0.15, 0.60),
     "gpt-4o": (2.50, 10.00),
     "claude-3-5-haiku": (0.80, 4.00),
     "claude-3-5-sonnet": (3.00, 15.00),
+    "gemini-3.8-flash": (0.10, 0.40),
     "gemini-2.0-flash": (0.10, 0.40),
     "gemini-1.5-flash": (0.075, 0.30),
 }
@@ -26,7 +29,7 @@ _SYSTEM_PROMPT = """You are a precise, evidence-grounded enterprise RAG assistan
 Answer the user's question ONLY using the provided context passages.
 
 Strict rules:
-1. Every factual claim MUST carry an inline citation formatted exactly as [Source § Page], e.g. [annual_report.pdf § 4].
+1. Every factual claim MUST carry an inline citation formatted using standard ASCII square brackets exactly as [Source § Page], e.g. [annual_report.pdf § 4]. Never use full-width brackets like 【】.
 2. Do NOT fabricate facts, numbers, or citations that are not present in the context.
 3. If the context does not contain enough information to answer reliably, state clearly:
    "I do not have sufficient verified evidence in the indexed documents to answer this question."

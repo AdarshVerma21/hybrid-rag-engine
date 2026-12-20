@@ -175,11 +175,13 @@ class BM25Store:
                 return 0
             return self.apply_delta(to_add=[], to_delete=stale)
 
-    def list_documents(self) -> Dict[str, int]:
-        """Return mapping of source filename -> indexed chunk count."""
+    def list_documents(self, tenant_id: Optional[str] = None) -> Dict[str, int]:
+        """Return mapping of source filename -> indexed chunk count, optionally scoped by tenant."""
         with self._lock:
             counts: Dict[str, int] = {}
             for rec in self._records.values():
+                if tenant_id and rec.get("tenant_id", "default") != tenant_id:
+                    continue
                 src = rec["source"]
                 counts[src] = counts.get(src, 0) + 1
             return dict(sorted(counts.items()))
@@ -434,6 +436,6 @@ class SyncManager:
         vec = self.embedder.encode([query], normalize_embeddings=True)
         return vec[0].tolist()
 
-    def list_documents(self) -> Dict[str, int]:
-        """Return indexed sources and their chunk counts."""
-        return self.bm25.list_documents()
+    def list_documents(self, tenant_id: Optional[str] = None) -> Dict[str, int]:
+        """Return indexed sources and their chunk counts, optionally filtered by tenant."""
+        return self.bm25.list_documents(tenant_id=tenant_id)

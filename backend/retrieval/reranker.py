@@ -112,6 +112,11 @@ class BGEReranker:
                 f"relevance score ({top_score:.3f}) is below abstention threshold "
                 f"({self.threshold:.2f})."
             )
+        elif apply_gate and len(top_chunks) > 1:
+            # Drop low-relevance secondary chunks (< 0.15) to save tokens and prevent unrelated chunk bleed
+            min_secondary = min(0.15, self.threshold)
+            filtered = [c for c in top_chunks if (c.rerank_score or 0.0) >= min_secondary]
+            top_chunks = filtered if filtered else top_chunks[:1]
 
         elapsed_ms = round((time.perf_counter() - started) * 1000.0, 2)
         return RerankResult(

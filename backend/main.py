@@ -46,12 +46,25 @@ def get_pipeline() -> HybridRAGPipeline:
     return pipeline
 
 
+def _warmup_models_background(rag: HybridRAGPipeline) -> None:
+    """Warm embedding and reranker models in a daemon thread so startup stays non-blocking."""
+    try:
+        rag.sync_manager.embed_query("warmup")
+        rag.reranker._load_model()
+        logger.info("Background model warmup complete (embedder + reranker ready in RAM).")
+    except Exception as exc:
+        logger.warning("Background model warmup skipped: %s", exc)
+
+
 @asynccontextmanager
 async def lifespan(_app: FastAPI):
     global pipeline
+    import threading
+
     settings.uploads_path.mkdir(parents=True, exist_ok=True)
     logger.info("Initializing Hybrid RAG Pipeline...")
     pipeline = HybridRAGPipeline(settings=settings)
+    threading.Thread(target=_warmup_models_background, args=(pipeline,), daemon=True).start()
     logger.info("Hybrid RAG Pipeline ready.")
     yield
     logger.info("Shutting down Hybrid RAG Engine.")
@@ -161,10 +174,10 @@ async def metrics() -> dict:
 
 
 @app.get("/documents")
-async def list_documents() -> dict:
-    """Return all indexed documents and their chunk counts."""
+async def list_documents(tenant_id: str | None = Query(default=None)) -> dict:
+    """Return indexed documents and their chunk counts (optionally scoped by tenant_id)."""
     rag = get_pipeline()
-    return {"documents": rag.sync_manager.list_documents()}
+    return {"documents": rag.sync_manager.list_documents(tenant_id=tenant_id)}
 
 
 def _run_ingest_job(job_id: str, dest_path: Path, filename: str, tenant_id: str) -> None:
@@ -261,11 +274,11 @@ async def get_job_status(job_id: str) -> IngestJobStatus:
 
 
 @app.delete("/documents/{source}", response_model=DeleteResult)
-async def delete_document(source: str) -> DeleteResult:
+async def delete_document(source: str, tenant_id: str | None = Query(default=None)) -> DeleteResult:
     """Atomically purge a document from both Qdrant and BM25 indexes."""
     rag = get_pipeline()
     try:
-        return rag.delete_document(source)
+        return rag.delete_document(source, tenant_id=tenant_id)
     except Exception as exc:
         logger.exception("Delete failed for '%s'", source)
         raise HTTPException(status_code=500, detail=f"Delete error: {exc}") from exc
