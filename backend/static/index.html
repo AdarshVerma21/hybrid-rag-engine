@@ -417,6 +417,42 @@
       color: #fff;
       border-color: var(--text);
     }
+    .doc-chip-wrap {
+      position: relative;
+      display: inline-flex;
+      align-items: center;
+    }
+    .doc-chip-remove {
+      position: absolute;
+      top: -5px;
+      right: -5px;
+      width: 15px;
+      height: 15px;
+      border-radius: 50%;
+      border: 1px solid var(--border-strong);
+      background: #fff;
+      color: var(--rose);
+      font-size: 10px;
+      line-height: 1;
+      display: grid;
+      place-items: center;
+      cursor: pointer;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.12s, background 0.12s, color 0.12s;
+      box-shadow: var(--shadow-sm);
+      padding: 0;
+    }
+    .doc-chip-wrap:hover .doc-chip-remove,
+    .doc-chip-remove:focus {
+      opacity: 1;
+      pointer-events: auto;
+    }
+    .doc-chip-remove:hover {
+      background: var(--rose);
+      border-color: var(--rose);
+      color: #fff;
+    }
     .doc-chip.add {
       background: #fff;
       color: var(--link);
@@ -1133,7 +1169,8 @@
           ? `<button type="button" class="doc-chip ${!sourceFilter.value ? "active" : ""}" onclick="setScope('')">All (${names.length})</button>` +
             names.map(n => {
               const short = n.length > 24 ? n.slice(0, 21) + "…" : n;
-              return `<button type="button" class="doc-chip ${sourceFilter.value === n ? "active" : ""}" title="Scope to ${esc(n)} (${docs[n]} chunks)" onclick="setScope('${esc(n).replace(/'/g, "\\'")}')">${esc(short)}</button>`;
+              const safeAttr = esc(n).replace(/'/g, "\\'");
+              return `<span class="doc-chip-wrap"><button type="button" class="doc-chip ${sourceFilter.value === n ? "active" : ""}" title="Scope to ${esc(n)} (${docs[n]} chunks)" onclick="setScope('${safeAttr}')">${esc(short)}</button><button type="button" class="doc-chip-remove" title="Remove ${esc(n)}" onclick="event.stopPropagation();deleteDoc('${safeAttr}')">×</button></span>`;
             }).join("")
           : "") + `<button type="button" class="doc-chip add" onclick="document.getElementById('file-input').click()">+ Add PDF</button>`;
         const hc = document.getElementById("hero-source-chips");
