@@ -1,6 +1,9 @@
 # Production Hybrid RAG Engine
 
 [![CI Quality Gate](https://github.com/AdarshVerma21/hybrid-rag-engine/actions/workflows/ragas_eval.yml/badge.svg)](https://github.com/AdarshVerma21/hybrid-rag-engine/actions/workflows/ragas_eval.yml)
+[![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
+[![Python 3.11](https://img.shields.io/badge/Python-3.11-3776AB.svg)](https://www.python.org/)
+[![FastAPI](https://img.shields.io/badge/FastAPI-009688.svg?logo=fastapi&logoColor=white)](https://fastapi.tiangolo.com/)
 
 A **production-grade FastAPI Hybrid RAG backend** featuring async background ingestion (`202 Accepted`), SSE token streaming, layout-aware **Docling** parsing, **SHA-256 atomic Qdrant + BM25 sync**, **multi-tenant filtering**, **Multi-Query RRF (`k=60`)**, **`BAAI/bge-reranker-base` + `< 0.35` abstention gate**, **Redis Stack semantic cache (`> 0.95` cosine) + rate limiting**, **prompt-injection defense**, **LiteLLM failover**, **FastMCP tool exposure**, structured JSON logging (`X-Request-ID`), a built-in **FinOps HUD** web UI, and a **RAGAS CI/CD quality gate**.
 
