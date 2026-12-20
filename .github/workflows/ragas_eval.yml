@@ -1,0 +1,80 @@
+name: RAGAS Quality Gate
+
+on:
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+
+jobs:
+  unit-tests:
+    name: Unit Tests & Lint
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+          cache: "pip"
+
+      - name: Install dependencies
+        run: |
+          pip install --upgrade pip
+          pip install fastapi pydantic pydantic-settings qdrant-client rank-bm25 numpy httpx pytest pytest-asyncio ruff
+
+      - name: Ruff lint
+        run: ruff check backend/ tests/ evals/
+
+      - name: Run unit tests
+        run: pytest -v tests/
+
+  ragas-eval:
+    name: RAGAS Faithfulness & Abstention Gate (>= 0.85)
+    runs-on: ubuntu-latest
+    needs: unit-tests
+    if: github.event_name == 'workflow_dispatch' || secrets.GEMINI_API_KEY != '' || secrets.GROQ_API_KEY != '' || secrets.OPENAI_API_KEY != ''
+    services:
+      qdrant:
+        image: qdrant/qdrant:latest
+        ports:
+          - 6333:6333
+      redis:
+        image: redis/redis-stack-server:latest
+        ports:
+          - 6379:6379
+    env:
+      QDRANT_HOST: localhost
+      QDRANT_PORT: 6333
+      REDIS_URL: redis://localhost:6379/0
+      GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+      GROQ_API_KEY: ${{ secrets.GROQ_API_KEY }}
+      ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
+      OPENAI_API_KEY: ${{ secrets.OPENAI_API_KEY }}
+      EVAL_MIN_FAITHFULNESS: "0.85"
+      EVAL_MIN_ABSTENTION_PRECISION: "0.85"
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+          cache: "pip"
+
+      - name: Install full & eval dependencies
+        run: |
+          pip install --upgrade pip
+          pip install -r requirements.txt -r requirements-dev.txt
+
+      - name: Run RAGAS Ablation Benchmark with CI Gate
+        run: |
+          python -m evals.run_ablation \
+            --dataset evals/benchmark_dataset.json \
+            --ci-gate \
+            --output evals/ablation_report.md
+
+      - name: Upload Ablation Report
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: ragas-ablation-report
+          path: evals/ablation_report.md

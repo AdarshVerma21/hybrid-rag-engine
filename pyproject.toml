@@ -1,0 +1,18 @@
+[project]
+name = "hybrid-rag-engine"
+version = "1.0.0"
+description = "Production Hybrid RAG Engine with Docling, Qdrant, BM25+RRF, BGE Reranker, Abstention Gate, Redis Semantic Cache, MCP, FinOps HUD, and RAGAS Evals"
+requires-python = ">=3.11"
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+asyncio_mode = "auto"
+pythonpath = ["."]
+
+[tool.ruff]
+line-length = 100
+target-version = "py311"
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "W"]
+ignore = ["E501"]

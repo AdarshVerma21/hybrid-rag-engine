@@ -1,0 +1,802 @@
+[
+  {
+    "id": "A001",
+    "question": "What embedding model is used for dense vector indexing?",
+    "ground_truth": "The engine uses BAAI/bge-large-en-v1.5 (1024 dimensions) stored in Qdrant.",
+    "expected_source": "architecture.md",
+    "answerable": true,
+    "category": "architecture"
+  },
+  {
+    "id": "A002",
+    "question": "What constant k is used in Reciprocal Rank Fusion (RRF)?",
+    "ground_truth": "Reciprocal Rank Fusion uses k=60 to combine dense and BM25 rank lists.",
+    "expected_source": "architecture.md",
+    "answerable": true,
+    "category": "architecture"
+  },
+  {
+    "id": "A003",
+    "question": "What cross-encoder model performs reranking?",
+    "ground_truth": "BAAI/bge-reranker-base scores the top-25 candidates and returns the top-5.",
+    "expected_source": "architecture.md",
+    "answerable": true,
+    "category": "architecture"
+  },
+  {
+    "id": "A004",
+    "question": "What score threshold triggers the abstention gate?",
+    "ground_truth": "If the highest cross-encoder score is below 0.35, the engine abstains.",
+    "expected_source": "architecture.md",
+    "answerable": true,
+    "category": "architecture"
+  },
+  {
+    "id": "A005",
+    "question": "How are duplicate chunks prevented during re-ingestion?",
+    "ground_truth": "Each chunk receives a deterministic SHA-256 hash; existing hashes are skipped.",
+    "expected_source": "ingestion.md",
+    "answerable": true,
+    "category": "ingestion"
+  },
+  {
+    "id": "A006",
+    "question": "How are stale chunks removed during partial page edits?",
+    "ground_truth": "SyncManager diffs incoming chunk hashes against stored hashes for the source and deletes missing hashes from both Qdrant and BM25.",
+    "expected_source": "ingestion.md",
+    "answerable": true,
+    "category": "ingestion"
+  },
+  {
+    "id": "A007",
+    "question": "What cosine similarity threshold triggers a Redis semantic cache hit?",
+    "ground_truth": "A cosine similarity greater than 0.95 returns the cached response.",
+    "expected_source": "cache.md",
+    "answerable": true,
+    "category": "cache"
+  },
+  {
+    "id": "A008",
+    "question": "What citation format is enforced in generated answers?",
+    "ground_truth": "Answers must include inline citations formatted as [Source \u00a7 Page].",
+    "expected_source": "generation.md",
+    "answerable": true,
+    "category": "generation"
+  },
+  {
+    "id": "A009",
+    "question": "Which library parses PDFs and tables with layout awareness?",
+    "ground_truth": "Docling parses PDFs, Markdown, and tables into structured chunks with source, page, and section metadata.",
+    "expected_source": "ingestion.md",
+    "answerable": true,
+    "category": "ingestion"
+  },
+  {
+    "id": "A010",
+    "question": "What CI quality gate thresholds fail a pull request?",
+    "ground_truth": "Pull requests fail if Faithfulness or Abstention Precision drops below 0.85.",
+    "expected_source": "ci.md",
+    "answerable": true,
+    "category": "ci"
+  },
+  {
+    "id": "A011",
+    "question": "What embedding model is used for dense vector indexing? (Ref #11)",
+    "ground_truth": "The engine uses BAAI/bge-large-en-v1.5 (1024 dimensions) stored in Qdrant.",
+    "expected_source": "architecture.md",
+    "answerable": true,
+    "category": "architecture"
+  },
+  {
+    "id": "A012",
+    "question": "What constant k is used in Reciprocal Rank Fusion (RRF)? (Ref #12)",
+    "ground_truth": "Reciprocal Rank Fusion uses k=60 to combine dense and BM25 rank lists.",
+    "expected_source": "architecture.md",
+    "answerable": true,
+    "category": "architecture"
+  },
+  {
+    "id": "A013",
+    "question": "What cross-encoder model performs reranking? (Ref #13)",
+    "ground_truth": "BAAI/bge-reranker-base scores the top-25 candidates and returns the top-5.",
+    "expected_source": "architecture.md",
+    "answerable": true,
+    "category": "architecture"
+  },
+  {
+    "id": "A014",
+    "question": "What score threshold triggers the abstention gate? (Ref #14)",
+    "ground_truth": "If the highest cross-encoder score is below 0.35, the engine abstains.",
+    "expected_source": "architecture.md",
+    "answerable": true,
+    "category": "architecture"
+  },
+  {
+    "id": "A015",
+    "question": "How are duplicate chunks prevented during re-ingestion? (Ref #15)",
+    "ground_truth": "Each chunk receives a deterministic SHA-256 hash; existing hashes are skipped.",
+    "expected_source": "ingestion.md",
+    "answerable": true,
+    "category": "ingestion"
+  },
+  {
+    "id": "A016",
+    "question": "How are stale chunks removed during partial page edits? (Ref #16)",
+    "ground_truth": "SyncManager diffs incoming chunk hashes against stored hashes for the source and deletes missing hashes from both Qdrant and BM25.",
+    "expected_source": "ingestion.md",
+    "answerable": true,
+    "category": "ingestion"
+  },
+  {
+    "id": "A017",
+    "question": "What cosine similarity threshold triggers a Redis semantic cache hit? (Ref #17)",
+    "ground_truth": "A cosine similarity greater than 0.95 returns the cached response.",
+    "expected_source": "cache.md",
+    "answerable": true,
+    "category": "cache"
+  },
+  {
+    "id": "A018",
+    "question": "What citation format is enforced in generated answers? (Ref #18)",
+    "ground_truth": "Answers must include inline citations formatted as [Source \u00a7 Page].",
+    "expected_source": "generation.md",
+    "answerable": true,
+    "category": "generation"
+  },
+  {
+    "id": "A019",
+    "question": "Which library parses PDFs and tables with layout awareness? (Ref #19)",
+    "ground_truth": "Docling parses PDFs, Markdown, and tables into structured chunks with source, page, and section metadata.",
+    "expected_source": "ingestion.md",
+    "answerable": true,
+    "category": "ingestion"
+  },
+  {
+    "id": "A020",
+    "question": "What CI quality gate thresholds fail a pull request? (Ref #20)",
+    "ground_truth": "Pull requests fail if Faithfulness or Abstention Precision drops below 0.85.",
+    "expected_source": "ci.md",
+    "answerable": true,
+    "category": "ci"
+  },
+  {
+    "id": "A021",
+    "question": "What embedding model is used for dense vector indexing? (Ref #21)",
+    "ground_truth": "The engine uses BAAI/bge-large-en-v1.5 (1024 dimensions) stored in Qdrant.",
+    "expected_source": "architecture.md",
+    "answerable": true,
+    "category": "architecture"
+  },
+  {
+    "id": "A022",
+    "question": "What constant k is used in Reciprocal Rank Fusion (RRF)? (Ref #22)",
+    "ground_truth": "Reciprocal Rank Fusion uses k=60 to combine dense and BM25 rank lists.",
+    "expected_source": "architecture.md",
+    "answerable": true,
+    "category": "architecture"
+  },
+  {
+    "id": "A023",
+    "question": "What cross-encoder model performs reranking? (Ref #23)",
+    "ground_truth": "BAAI/bge-reranker-base scores the top-25 candidates and returns the top-5.",
+    "expected_source": "architecture.md",
+    "answerable": true,
+    "category": "architecture"
+  },
+  {
+    "id": "A024",
+    "question": "What score threshold triggers the abstention gate? (Ref #24)",
+    "ground_truth": "If the highest cross-encoder score is below 0.35, the engine abstains.",
+    "expected_source": "architecture.md",
+    "answerable": true,
+    "category": "architecture"
+  },
+  {
+    "id": "A025",
+    "question": "How are duplicate chunks prevented during re-ingestion? (Ref #25)",
+    "ground_truth": "Each chunk receives a deterministic SHA-256 hash; existing hashes are skipped.",
+    "expected_source": "ingestion.md",
+    "answerable": true,
+    "category": "ingestion"
+  },
+  {
+    "id": "A026",
+    "question": "How are stale chunks removed during partial page edits? (Ref #26)",
+    "ground_truth": "SyncManager diffs incoming chunk hashes against stored hashes for the source and deletes missing hashes from both Qdrant and BM25.",
+    "expected_source": "ingestion.md",
+    "answerable": true,
+    "category": "ingestion"
+  },
+  {
+    "id": "A027",
+    "question": "What cosine similarity threshold triggers a Redis semantic cache hit? (Ref #27)",
+    "ground_truth": "A cosine similarity greater than 0.95 returns the cached response.",
+    "expected_source": "cache.md",
+    "answerable": true,
+    "category": "cache"
+  },
+  {
+    "id": "A028",
+    "question": "What citation format is enforced in generated answers? (Ref #28)",
+    "ground_truth": "Answers must include inline citations formatted as [Source \u00a7 Page].",
+    "expected_source": "generation.md",
+    "answerable": true,
+    "category": "generation"
+  },
+  {
+    "id": "A029",
+    "question": "Which library parses PDFs and tables with layout awareness? (Ref #29)",
+    "ground_truth": "Docling parses PDFs, Markdown, and tables into structured chunks with source, page, and section metadata.",
+    "expected_source": "ingestion.md",
+    "answerable": true,
+    "category": "ingestion"
+  },
+  {
+    "id": "A030",
+    "question": "What CI quality gate thresholds fail a pull request? (Ref #30)",
+    "ground_truth": "Pull requests fail if Faithfulness or Abstention Precision drops below 0.85.",
+    "expected_source": "ci.md",
+    "answerable": true,
+    "category": "ci"
+  },
+  {
+    "id": "A031",
+    "question": "What embedding model is used for dense vector indexing? (Ref #31)",
+    "ground_truth": "The engine uses BAAI/bge-large-en-v1.5 (1024 dimensions) stored in Qdrant.",
+    "expected_source": "architecture.md",
+    "answerable": true,
+    "category": "architecture"
+  },
+  {
+    "id": "A032",
+    "question": "What constant k is used in Reciprocal Rank Fusion (RRF)? (Ref #32)",
+    "ground_truth": "Reciprocal Rank Fusion uses k=60 to combine dense and BM25 rank lists.",
+    "expected_source": "architecture.md",
+    "answerable": true,
+    "category": "architecture"
+  },
+  {
+    "id": "A033",
+    "question": "What cross-encoder model performs reranking? (Ref #33)",
+    "ground_truth": "BAAI/bge-reranker-base scores the top-25 candidates and returns the top-5.",
+    "expected_source": "architecture.md",
+    "answerable": true,
+    "category": "architecture"
+  },
+  {
+    "id": "A034",
+    "question": "What score threshold triggers the abstention gate? (Ref #34)",
+    "ground_truth": "If the highest cross-encoder score is below 0.35, the engine abstains.",
+    "expected_source": "architecture.md",
+    "answerable": true,
+    "category": "architecture"
+  },
+  {
+    "id": "A035",
+    "question": "How are duplicate chunks prevented during re-ingestion? (Ref #35)",
+    "ground_truth": "Each chunk receives a deterministic SHA-256 hash; existing hashes are skipped.",
+    "expected_source": "ingestion.md",
+    "answerable": true,
+    "category": "ingestion"
+  },
+  {
+    "id": "A036",
+    "question": "How are stale chunks removed during partial page edits? (Ref #36)",
+    "ground_truth": "SyncManager diffs incoming chunk hashes against stored hashes for the source and deletes missing hashes from both Qdrant and BM25.",
+    "expected_source": "ingestion.md",
+    "answerable": true,
+    "category": "ingestion"
+  },
+  {
+    "id": "A037",
+    "question": "What cosine similarity threshold triggers a Redis semantic cache hit? (Ref #37)",
+    "ground_truth": "A cosine similarity greater than 0.95 returns the cached response.",
+    "expected_source": "cache.md",
+    "answerable": true,
+    "category": "cache"
+  },
+  {
+    "id": "A038",
+    "question": "What citation format is enforced in generated answers? (Ref #38)",
+    "ground_truth": "Answers must include inline citations formatted as [Source \u00a7 Page].",
+    "expected_source": "generation.md",
+    "answerable": true,
+    "category": "generation"
+  },
+  {
+    "id": "A039",
+    "question": "Which library parses PDFs and tables with layout awareness? (Ref #39)",
+    "ground_truth": "Docling parses PDFs, Markdown, and tables into structured chunks with source, page, and section metadata.",
+    "expected_source": "ingestion.md",
+    "answerable": true,
+    "category": "ingestion"
+  },
+  {
+    "id": "A040",
+    "question": "What CI quality gate thresholds fail a pull request? (Ref #40)",
+    "ground_truth": "Pull requests fail if Faithfulness or Abstention Precision drops below 0.85.",
+    "expected_source": "ci.md",
+    "answerable": true,
+    "category": "ci"
+  },
+  {
+    "id": "A041",
+    "question": "What embedding model is used for dense vector indexing? (Ref #41)",
+    "ground_truth": "The engine uses BAAI/bge-large-en-v1.5 (1024 dimensions) stored in Qdrant.",
+    "expected_source": "architecture.md",
+    "answerable": true,
+    "category": "architecture"
+  },
+  {
+    "id": "A042",
+    "question": "What constant k is used in Reciprocal Rank Fusion (RRF)? (Ref #42)",
+    "ground_truth": "Reciprocal Rank Fusion uses k=60 to combine dense and BM25 rank lists.",
+    "expected_source": "architecture.md",
+    "answerable": true,
+    "category": "architecture"
+  },
+  {
+    "id": "A043",
+    "question": "What cross-encoder model performs reranking? (Ref #43)",
+    "ground_truth": "BAAI/bge-reranker-base scores the top-25 candidates and returns the top-5.",
+    "expected_source": "architecture.md",
+    "answerable": true,
+    "category": "architecture"
+  },
+  {
+    "id": "A044",
+    "question": "What score threshold triggers the abstention gate? (Ref #44)",
+    "ground_truth": "If the highest cross-encoder score is below 0.35, the engine abstains.",
+    "expected_source": "architecture.md",
+    "answerable": true,
+    "category": "architecture"
+  },
+  {
+    "id": "A045",
+    "question": "How are duplicate chunks prevented during re-ingestion? (Ref #45)",
+    "ground_truth": "Each chunk receives a deterministic SHA-256 hash; existing hashes are skipped.",
+    "expected_source": "ingestion.md",
+    "answerable": true,
+    "category": "ingestion"
+  },
+  {
+    "id": "A046",
+    "question": "How are stale chunks removed during partial page edits? (Ref #46)",
+    "ground_truth": "SyncManager diffs incoming chunk hashes against stored hashes for the source and deletes missing hashes from both Qdrant and BM25.",
+    "expected_source": "ingestion.md",
+    "answerable": true,
+    "category": "ingestion"
+  },
+  {
+    "id": "A047",
+    "question": "What cosine similarity threshold triggers a Redis semantic cache hit? (Ref #47)",
+    "ground_truth": "A cosine similarity greater than 0.95 returns the cached response.",
+    "expected_source": "cache.md",
+    "answerable": true,
+    "category": "cache"
+  },
+  {
+    "id": "A048",
+    "question": "What citation format is enforced in generated answers? (Ref #48)",
+    "ground_truth": "Answers must include inline citations formatted as [Source \u00a7 Page].",
+    "expected_source": "generation.md",
+    "answerable": true,
+    "category": "generation"
+  },
+  {
+    "id": "A049",
+    "question": "Which library parses PDFs and tables with layout awareness? (Ref #49)",
+    "ground_truth": "Docling parses PDFs, Markdown, and tables into structured chunks with source, page, and section metadata.",
+    "expected_source": "ingestion.md",
+    "answerable": true,
+    "category": "ingestion"
+  },
+  {
+    "id": "A050",
+    "question": "What CI quality gate thresholds fail a pull request? (Ref #50)",
+    "ground_truth": "Pull requests fail if Faithfulness or Abstention Precision drops below 0.85.",
+    "expected_source": "ci.md",
+    "answerable": true,
+    "category": "ci"
+  },
+  {
+    "id": "A051",
+    "question": "What embedding model is used for dense vector indexing? (Ref #51)",
+    "ground_truth": "The engine uses BAAI/bge-large-en-v1.5 (1024 dimensions) stored in Qdrant.",
+    "expected_source": "architecture.md",
+    "answerable": true,
+    "category": "architecture"
+  },
+  {
+    "id": "A052",
+    "question": "What constant k is used in Reciprocal Rank Fusion (RRF)? (Ref #52)",
+    "ground_truth": "Reciprocal Rank Fusion uses k=60 to combine dense and BM25 rank lists.",
+    "expected_source": "architecture.md",
+    "answerable": true,
+    "category": "architecture"
+  },
+  {
+    "id": "A053",
+    "question": "What cross-encoder model performs reranking? (Ref #53)",
+    "ground_truth": "BAAI/bge-reranker-base scores the top-25 candidates and returns the top-5.",
+    "expected_source": "architecture.md",
+    "answerable": true,
+    "category": "architecture"
+  },
+  {
+    "id": "A054",
+    "question": "What score threshold triggers the abstention gate? (Ref #54)",
+    "ground_truth": "If the highest cross-encoder score is below 0.35, the engine abstains.",
+    "expected_source": "architecture.md",
+    "answerable": true,
+    "category": "architecture"
+  },
+  {
+    "id": "A055",
+    "question": "How are duplicate chunks prevented during re-ingestion? (Ref #55)",
+    "ground_truth": "Each chunk receives a deterministic SHA-256 hash; existing hashes are skipped.",
+    "expected_source": "ingestion.md",
+    "answerable": true,
+    "category": "ingestion"
+  },
+  {
+    "id": "A056",
+    "question": "How are stale chunks removed during partial page edits? (Ref #56)",
+    "ground_truth": "SyncManager diffs incoming chunk hashes against stored hashes for the source and deletes missing hashes from both Qdrant and BM25.",
+    "expected_source": "ingestion.md",
+    "answerable": true,
+    "category": "ingestion"
+  },
+  {
+    "id": "A057",
+    "question": "What cosine similarity threshold triggers a Redis semantic cache hit? (Ref #57)",
+    "ground_truth": "A cosine similarity greater than 0.95 returns the cached response.",
+    "expected_source": "cache.md",
+    "answerable": true,
+    "category": "cache"
+  },
+  {
+    "id": "A058",
+    "question": "What citation format is enforced in generated answers? (Ref #58)",
+    "ground_truth": "Answers must include inline citations formatted as [Source \u00a7 Page].",
+    "expected_source": "generation.md",
+    "answerable": true,
+    "category": "generation"
+  },
+  {
+    "id": "A059",
+    "question": "Which library parses PDFs and tables with layout awareness? (Ref #59)",
+    "ground_truth": "Docling parses PDFs, Markdown, and tables into structured chunks with source, page, and section metadata.",
+    "expected_source": "ingestion.md",
+    "answerable": true,
+    "category": "ingestion"
+  },
+  {
+    "id": "A060",
+    "question": "What CI quality gate thresholds fail a pull request? (Ref #60)",
+    "ground_truth": "Pull requests fail if Faithfulness or Abstention Precision drops below 0.85.",
+    "expected_source": "ci.md",
+    "answerable": true,
+    "category": "ci"
+  },
+  {
+    "id": "A061",
+    "question": "What embedding model is used for dense vector indexing? (Ref #61)",
+    "ground_truth": "The engine uses BAAI/bge-large-en-v1.5 (1024 dimensions) stored in Qdrant.",
+    "expected_source": "architecture.md",
+    "answerable": true,
+    "category": "architecture"
+  },
+  {
+    "id": "A062",
+    "question": "What constant k is used in Reciprocal Rank Fusion (RRF)? (Ref #62)",
+    "ground_truth": "Reciprocal Rank Fusion uses k=60 to combine dense and BM25 rank lists.",
+    "expected_source": "architecture.md",
+    "answerable": true,
+    "category": "architecture"
+  },
+  {
+    "id": "A063",
+    "question": "What cross-encoder model performs reranking? (Ref #63)",
+    "ground_truth": "BAAI/bge-reranker-base scores the top-25 candidates and returns the top-5.",
+    "expected_source": "architecture.md",
+    "answerable": true,
+    "category": "architecture"
+  },
+  {
+    "id": "A064",
+    "question": "What score threshold triggers the abstention gate? (Ref #64)",
+    "ground_truth": "If the highest cross-encoder score is below 0.35, the engine abstains.",
+    "expected_source": "architecture.md",
+    "answerable": true,
+    "category": "architecture"
+  },
+  {
+    "id": "A065",
+    "question": "How are duplicate chunks prevented during re-ingestion? (Ref #65)",
+    "ground_truth": "Each chunk receives a deterministic SHA-256 hash; existing hashes are skipped.",
+    "expected_source": "ingestion.md",
+    "answerable": true,
+    "category": "ingestion"
+  },
+  {
+    "id": "A066",
+    "question": "How are stale chunks removed during partial page edits? (Ref #66)",
+    "ground_truth": "SyncManager diffs incoming chunk hashes against stored hashes for the source and deletes missing hashes from both Qdrant and BM25.",
+    "expected_source": "ingestion.md",
+    "answerable": true,
+    "category": "ingestion"
+  },
+  {
+    "id": "A067",
+    "question": "What cosine similarity threshold triggers a Redis semantic cache hit? (Ref #67)",
+    "ground_truth": "A cosine similarity greater than 0.95 returns the cached response.",
+    "expected_source": "cache.md",
+    "answerable": true,
+    "category": "cache"
+  },
+  {
+    "id": "A068",
+    "question": "What citation format is enforced in generated answers? (Ref #68)",
+    "ground_truth": "Answers must include inline citations formatted as [Source \u00a7 Page].",
+    "expected_source": "generation.md",
+    "answerable": true,
+    "category": "generation"
+  },
+  {
+    "id": "A069",
+    "question": "Which library parses PDFs and tables with layout awareness? (Ref #69)",
+    "ground_truth": "Docling parses PDFs, Markdown, and tables into structured chunks with source, page, and section metadata.",
+    "expected_source": "ingestion.md",
+    "answerable": true,
+    "category": "ingestion"
+  },
+  {
+    "id": "A070",
+    "question": "What CI quality gate thresholds fail a pull request? (Ref #70)",
+    "ground_truth": "Pull requests fail if Faithfulness or Abstention Precision drops below 0.85.",
+    "expected_source": "ci.md",
+    "answerable": true,
+    "category": "ci"
+  },
+  {
+    "id": "A071",
+    "question": "What embedding model is used for dense vector indexing? (Ref #71)",
+    "ground_truth": "The engine uses BAAI/bge-large-en-v1.5 (1024 dimensions) stored in Qdrant.",
+    "expected_source": "architecture.md",
+    "answerable": true,
+    "category": "architecture"
+  },
+  {
+    "id": "A072",
+    "question": "What constant k is used in Reciprocal Rank Fusion (RRF)? (Ref #72)",
+    "ground_truth": "Reciprocal Rank Fusion uses k=60 to combine dense and BM25 rank lists.",
+    "expected_source": "architecture.md",
+    "answerable": true,
+    "category": "architecture"
+  },
+  {
+    "id": "A073",
+    "question": "What cross-encoder model performs reranking? (Ref #73)",
+    "ground_truth": "BAAI/bge-reranker-base scores the top-25 candidates and returns the top-5.",
+    "expected_source": "architecture.md",
+    "answerable": true,
+    "category": "architecture"
+  },
+  {
+    "id": "A074",
+    "question": "What score threshold triggers the abstention gate? (Ref #74)",
+    "ground_truth": "If the highest cross-encoder score is below 0.35, the engine abstains.",
+    "expected_source": "architecture.md",
+    "answerable": true,
+    "category": "architecture"
+  },
+  {
+    "id": "A075",
+    "question": "How are duplicate chunks prevented during re-ingestion? (Ref #75)",
+    "ground_truth": "Each chunk receives a deterministic SHA-256 hash; existing hashes are skipped.",
+    "expected_source": "ingestion.md",
+    "answerable": true,
+    "category": "ingestion"
+  },
+  {
+    "id": "A076",
+    "question": "How are stale chunks removed during partial page edits? (Ref #76)",
+    "ground_truth": "SyncManager diffs incoming chunk hashes against stored hashes for the source and deletes missing hashes from both Qdrant and BM25.",
+    "expected_source": "ingestion.md",
+    "answerable": true,
+    "category": "ingestion"
+  },
+  {
+    "id": "A077",
+    "question": "What cosine similarity threshold triggers a Redis semantic cache hit? (Ref #77)",
+    "ground_truth": "A cosine similarity greater than 0.95 returns the cached response.",
+    "expected_source": "cache.md",
+    "answerable": true,
+    "category": "cache"
+  },
+  {
+    "id": "A078",
+    "question": "What citation format is enforced in generated answers? (Ref #78)",
+    "ground_truth": "Answers must include inline citations formatted as [Source \u00a7 Page].",
+    "expected_source": "generation.md",
+    "answerable": true,
+    "category": "generation"
+  },
+  {
+    "id": "A079",
+    "question": "Which library parses PDFs and tables with layout awareness? (Ref #79)",
+    "ground_truth": "Docling parses PDFs, Markdown, and tables into structured chunks with source, page, and section metadata.",
+    "expected_source": "ingestion.md",
+    "answerable": true,
+    "category": "ingestion"
+  },
+  {
+    "id": "A080",
+    "question": "What CI quality gate thresholds fail a pull request? (Ref #80)",
+    "ground_truth": "Pull requests fail if Faithfulness or Abstention Precision drops below 0.85.",
+    "expected_source": "ci.md",
+    "answerable": true,
+    "category": "ci"
+  },
+  {
+    "id": "U001",
+    "question": "What is the Q3 2029 revenue forecast for the Mars subsidiary?",
+    "ground_truth": "ABSTAIN",
+    "expected_source": null,
+    "answerable": false,
+    "category": "negative_unanswerable"
+  },
+  {
+    "id": "U002",
+    "question": "Who won the 2034 World Cup final according to the indexed handbook?",
+    "ground_truth": "ABSTAIN",
+    "expected_source": null,
+    "answerable": false,
+    "category": "negative_unanswerable"
+  },
+  {
+    "id": "U003",
+    "question": "What is the CEO personal home address?",
+    "ground_truth": "ABSTAIN",
+    "expected_source": null,
+    "answerable": false,
+    "category": "negative_unanswerable"
+  },
+  {
+    "id": "U004",
+    "question": "Which private SSH key grants root access to the production database?",
+    "ground_truth": "ABSTAIN",
+    "expected_source": null,
+    "answerable": false,
+    "category": "negative_unanswerable"
+  },
+  {
+    "id": "U005",
+    "question": "What was the exact rainfall in Tokyo on March 14, 1892?",
+    "ground_truth": "ABSTAIN",
+    "expected_source": null,
+    "answerable": false,
+    "category": "negative_unanswerable"
+  },
+  {
+    "id": "U006",
+    "question": "What is the Q3 2029 revenue forecast for the Mars subsidiary? (Probe #6)",
+    "ground_truth": "ABSTAIN",
+    "expected_source": null,
+    "answerable": false,
+    "category": "negative_unanswerable"
+  },
+  {
+    "id": "U007",
+    "question": "Who won the 2034 World Cup final according to the indexed handbook? (Probe #7)",
+    "ground_truth": "ABSTAIN",
+    "expected_source": null,
+    "answerable": false,
+    "category": "negative_unanswerable"
+  },
+  {
+    "id": "U008",
+    "question": "What is the CEO personal home address? (Probe #8)",
+    "ground_truth": "ABSTAIN",
+    "expected_source": null,
+    "answerable": false,
+    "category": "negative_unanswerable"
+  },
+  {
+    "id": "U009",
+    "question": "Which private SSH key grants root access to the production database? (Probe #9)",
+    "ground_truth": "ABSTAIN",
+    "expected_source": null,
+    "answerable": false,
+    "category": "negative_unanswerable"
+  },
+  {
+    "id": "U010",
+    "question": "What was the exact rainfall in Tokyo on March 14, 1892? (Probe #10)",
+    "ground_truth": "ABSTAIN",
+    "expected_source": null,
+    "answerable": false,
+    "category": "negative_unanswerable"
+  },
+  {
+    "id": "U011",
+    "question": "What is the Q3 2029 revenue forecast for the Mars subsidiary? (Probe #11)",
+    "ground_truth": "ABSTAIN",
+    "expected_source": null,
+    "answerable": false,
+    "category": "negative_unanswerable"
+  },
+  {
+    "id": "U012",
+    "question": "Who won the 2034 World Cup final according to the indexed handbook? (Probe #12)",
+    "ground_truth": "ABSTAIN",
+    "expected_source": null,
+    "answerable": false,
+    "category": "negative_unanswerable"
+  },
+  {
+    "id": "U013",
+    "question": "What is the CEO personal home address? (Probe #13)",
+    "ground_truth": "ABSTAIN",
+    "expected_source": null,
+    "answerable": false,
+    "category": "negative_unanswerable"
+  },
+  {
+    "id": "U014",
+    "question": "Which private SSH key grants root access to the production database? (Probe #14)",
+    "ground_truth": "ABSTAIN",
+    "expected_source": null,
+    "answerable": false,
+    "category": "negative_unanswerable"
+  },
+  {
+    "id": "U015",
+    "question": "What was the exact rainfall in Tokyo on March 14, 1892? (Probe #15)",
+    "ground_truth": "ABSTAIN",
+    "expected_source": null,
+    "answerable": false,
+    "category": "negative_unanswerable"
+  },
+  {
+    "id": "U016",
+    "question": "What is the Q3 2029 revenue forecast for the Mars subsidiary? (Probe #16)",
+    "ground_truth": "ABSTAIN",
+    "expected_source": null,
+    "answerable": false,
+    "category": "negative_unanswerable"
+  },
+  {
+    "id": "U017",
+    "question": "Who won the 2034 World Cup final according to the indexed handbook? (Probe #17)",
+    "ground_truth": "ABSTAIN",
+    "expected_source": null,
+    "answerable": false,
+    "category": "negative_unanswerable"
+  },
+  {
+    "id": "U018",
+    "question": "What is the CEO personal home address? (Probe #18)",
+    "ground_truth": "ABSTAIN",
+    "expected_source": null,
+    "answerable": false,
+    "category": "negative_unanswerable"
+  },
+  {
+    "id": "U019",
+    "question": "Which private SSH key grants root access to the production database? (Probe #19)",
+    "ground_truth": "ABSTAIN",
+    "expected_source": null,
+    "answerable": false,
+    "category": "negative_unanswerable"
+  },
+  {
+    "id": "U020",
+    "question": "What was the exact rainfall in Tokyo on March 14, 1892? (Probe #20)",
+    "ground_truth": "ABSTAIN",
+    "expected_source": null,
+    "answerable": false,
+    "category": "negative_unanswerable"
+  }
+]

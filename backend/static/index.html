@@ -1,0 +1,1312 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Hybrid RAG — Knowledge Workspace</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&family=Source+Serif+4:opsz,wght@8..60,400;8..60,500;8..60,600&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg: #ffffff;
+      --bg-subtle: #f9fafb;
+      --bg-muted: #f3f4f6;
+      --border: #e5e7eb;
+      --border-strong: #d1d5db;
+      --text: #111827;
+      --text-secondary: #4b5563;
+      --text-muted: #6b7280;
+      --text-faint: #9ca3af;
+      --accent: #111827;
+      --link: #2563eb;
+      --link-soft: #eff6ff;
+      --link-border: #bfdbfe;
+      --emerald: #059669;
+      --emerald-soft: #ecfdf5;
+      --amber: #b45309;
+      --amber-soft: #fffbeb;
+      --rose: #be123c;
+      --rose-soft: #fff1f2;
+      --sans: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      --serif: "Source Serif 4", Georgia, "Times New Roman", serif;
+      --mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
+      --shadow-sm: 0 1px 2px rgba(17, 24, 39, 0.04);
+      --shadow-md: 0 4px 16px rgba(17, 24, 39, 0.06), 0 1px 2px rgba(17, 24, 39, 0.04);
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    html, body {
+      height: 100%;
+      background: var(--bg);
+      color: var(--text);
+      font-family: var(--sans);
+      font-size: 14px;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    body {
+      display: grid;
+      grid-template-columns: 244px 1fr;
+      overflow: hidden;
+    }
+
+    /* Clean minimal scrollbars */
+    ::-webkit-scrollbar { width: 6px; height: 6px; }
+    ::-webkit-scrollbar-track { background: transparent; }
+    ::-webkit-scrollbar-thumb { background: #e5e7eb; border-radius: 99px; }
+    ::-webkit-scrollbar-thumb:hover { background: #d1d5db; }
+
+    /* Sidebar */
+    aside {
+      background: var(--bg-subtle);
+      border-right: 1px solid var(--border);
+      display: flex;
+      flex-direction: column;
+      height: 100vh;
+      padding: 20px 14px 16px;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 4px 10px 22px;
+    }
+    .brand-mark {
+      width: 24px;
+      height: 24px;
+      border-radius: 6px;
+      background: var(--text);
+      color: #fff;
+      display: grid;
+      place-items: center;
+      font-family: var(--serif);
+      font-size: 14px;
+      font-weight: 600;
+      flex-shrink: 0;
+    }
+    .brand-name {
+      font-size: 14px;
+      font-weight: 600;
+      letter-spacing: -0.015em;
+      color: var(--text);
+    }
+
+    nav {
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+    }
+    .nav-btn {
+      width: 100%;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 8px 10px;
+      border: none;
+      border-radius: 8px;
+      background: transparent;
+      color: var(--text-secondary);
+      font-family: var(--sans);
+      font-size: 13.5px;
+      font-weight: 500;
+      cursor: pointer;
+      transition: background 0.12s, color 0.12s;
+      text-align: left;
+    }
+    .nav-btn:hover { background: var(--bg-muted); color: var(--text); }
+    .nav-btn.active {
+      background: #ffffff;
+      color: var(--text);
+      box-shadow: var(--shadow-sm), 0 0 0 1px var(--border);
+    }
+    .nav-count {
+      margin-left: auto;
+      font-family: var(--mono);
+      font-size: 11px;
+      color: var(--text-muted);
+    }
+
+    .sidebar-divider {
+      height: 1px;
+      background: var(--border);
+      margin: 18px 8px;
+    }
+
+    .sidebar-section-label {
+      font-size: 11px;
+      font-weight: 500;
+      color: var(--text-faint);
+      padding: 0 10px 8px;
+      letter-spacing: 0.02em;
+    }
+
+    .mini-controls {
+      padding: 0 10px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+    .ctrl-field label {
+      display: flex;
+      justify-content: space-between;
+      font-size: 11.5px;
+      color: var(--text-muted);
+      margin-bottom: 4px;
+    }
+    .ctrl-field input[type="text"], .ctrl-field select {
+      width: 100%;
+      height: 30px;
+      padding: 0 8px;
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      background: #fff;
+      color: var(--text);
+      font-family: var(--mono);
+      font-size: 11.5px;
+      outline: none;
+    }
+    .ctrl-field input[type="text"]:focus, .ctrl-field select:focus {
+      border-color: var(--border-strong);
+      box-shadow: 0 0 0 3px rgba(17, 24, 39, 0.05);
+    }
+    .check-row {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 12.5px;
+      color: var(--text-secondary);
+      cursor: pointer;
+      user-select: none;
+    }
+    .check-row input { accent-color: var(--text); cursor: pointer; }
+
+    .sidebar-bottom {
+      margin-top: auto;
+      padding: 14px 10px 4px;
+      border-top: 1px solid var(--border);
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+    .service-line {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 12px;
+      color: var(--text-muted);
+    }
+    .status-dot {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      font-family: var(--mono);
+      font-size: 11px;
+      color: var(--text-secondary);
+    }
+    .dot {
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background: var(--text-faint);
+    }
+    .dot.ok { background: var(--emerald); }
+    .dot.err { background: var(--rose); }
+
+    .api-link {
+      margin-top: 4px;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      font-size: 12px;
+      color: var(--text-secondary);
+      text-decoration: none;
+      padding: 5px 0;
+    }
+    .api-link:hover { color: var(--text); }
+
+    /* Main */
+    main {
+      display: flex;
+      flex-direction: column;
+      height: 100vh;
+      min-width: 0;
+      background: var(--bg);
+    }
+
+    .view { display: none; flex: 1; flex-direction: column; min-height: 0; }
+    .view.active { display: flex; }
+
+    /* Top utility bar (ultra minimal) */
+    .topbar {
+      height: 54px;
+      padding: 0 32px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      border-bottom: 1px solid var(--border);
+      flex-shrink: 0;
+    }
+    .topbar-meta {
+      font-size: 12.5px;
+      color: var(--text-muted);
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .mono-tag {
+      font-family: var(--mono);
+      font-size: 11px;
+      color: var(--text-secondary);
+      background: var(--bg-muted);
+      padding: 2px 7px;
+      border-radius: 5px;
+    }
+    .btn-ghost {
+      height: 30px;
+      padding: 0 11px;
+      border: 1px solid var(--border);
+      border-radius: 7px;
+      background: #fff;
+      color: var(--text-secondary);
+      font-family: var(--sans);
+      font-size: 12.5px;
+      font-weight: 500;
+      cursor: pointer;
+      transition: all 0.12s;
+    }
+    .btn-ghost:hover { border-color: var(--border-strong); color: var(--text); background: var(--bg-subtle); }
+
+    /* ASK VIEW */
+    #chat-scroll {
+      flex: 1;
+      overflow-y: auto;
+      padding: 36px 28px 24px;
+    }
+    .column {
+      max-width: 720px;
+      margin: 0 auto;
+      width: 100%;
+    }
+
+    /* Editorial empty hero */
+    .hero {
+      padding: 12vh 0 28px;
+      text-align: center;
+    }
+    .hero h1 {
+      font-family: var(--serif);
+      font-size: 38px;
+      font-weight: 500;
+      letter-spacing: -0.025em;
+      line-height: 1.15;
+      color: var(--text);
+      margin-bottom: 12px;
+    }
+    .hero p {
+      font-size: 15px;
+      color: var(--text-muted);
+      line-height: 1.6;
+      max-width: 500px;
+      margin: 0 auto 30px;
+    }
+
+    /* Composer */
+    .composer-box {
+      background: #fff;
+      border: 1px solid var(--border-strong);
+      border-radius: 14px;
+      padding: 10px 10px 10px 18px;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      box-shadow: var(--shadow-md);
+      transition: border-color 0.15s, box-shadow 0.15s;
+    }
+    .composer-box:focus-within {
+      border-color: var(--text);
+      box-shadow: 0 0 0 3px rgba(17, 24, 39, 0.06), var(--shadow-md);
+    }
+    .composer-box input {
+      flex: 1;
+      border: none;
+      outline: none;
+      background: transparent;
+      font-family: var(--sans);
+      font-size: 15px;
+      color: var(--text);
+      height: 36px;
+    }
+    .composer-box input::placeholder { color: var(--text-faint); }
+    .submit-btn {
+      height: 36px;
+      padding: 0 15px;
+      border: none;
+      border-radius: 9px;
+      background: var(--text);
+      color: #fff;
+      font-family: var(--sans);
+      font-size: 13px;
+      font-weight: 500;
+      cursor: pointer;
+      transition: opacity 0.15s;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      flex-shrink: 0;
+    }
+    .submit-btn:hover:not(:disabled) { opacity: 0.88; }
+    .submit-btn:disabled { opacity: 0.35; cursor: not-allowed; }
+
+    .starters {
+      margin-top: 26px;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 8px;
+    }
+    .starter-pill {
+      padding: 7px 13px;
+      border-radius: 99px;
+      border: 1px solid var(--border);
+      background: #fff;
+      color: var(--text-secondary);
+      font-size: 12.5px;
+      cursor: pointer;
+      transition: all 0.12s;
+    }
+    .starter-pill:hover {
+      border-color: var(--border-strong);
+      color: var(--text);
+      background: var(--bg-subtle);
+    }
+
+    /* Thread turns */
+    .thread {
+      display: flex;
+      flex-direction: column;
+      gap: 36px;
+    }
+    .question-heading {
+      font-family: var(--serif);
+      font-size: 24px;
+      font-weight: 500;
+      letter-spacing: -0.02em;
+      line-height: 1.3;
+      color: var(--text);
+      margin-bottom: 16px;
+    }
+
+    .answer-content {
+      font-size: 15px;
+      line-height: 1.72;
+      color: #1f2937;
+    }
+    .answer-content p { margin-bottom: 12px; }
+    .answer-content p:last-child { margin-bottom: 0; }
+    .answer-content ul, .answer-content ol { margin: 8px 0 12px 20px; }
+    .answer-content li { margin-bottom: 5px; }
+    .answer-content strong { color: var(--text); font-weight: 600; }
+    .answer-content code {
+      font-family: var(--mono);
+      font-size: 12.5px;
+      background: var(--bg-muted);
+      padding: 1px 5px;
+      border-radius: 4px;
+    }
+
+    .cite-link {
+      display: inline-flex;
+      align-items: center;
+      font-family: var(--mono);
+      font-size: 11px;
+      font-weight: 500;
+      color: var(--link);
+      background: var(--link-soft);
+      border: 1px solid var(--link-border);
+      border-radius: 4px;
+      padding: 0 5px;
+      margin: 0 2px;
+      cursor: pointer;
+      vertical-align: 1px;
+      text-decoration: none;
+      transition: background 0.12s;
+    }
+    .cite-link:hover { background: #dbeafe; }
+
+    .loading-row {
+      display: inline-flex;
+      align-items: center;
+      gap: 9px;
+      color: var(--text-muted);
+      font-size: 13.5px;
+    }
+    .spinner {
+      width: 14px;
+      height: 14px;
+      border: 1.8px solid var(--border);
+      border-top-color: var(--text);
+      border-radius: 50%;
+      animation: spin 0.7s linear infinite;
+    }
+    @keyframes spin { to { transform: rotate(360deg); } }
+
+    /* Understated editorial metadata bar */
+    .meta-footer {
+      margin-top: 16px;
+      padding-top: 12px;
+      border-top: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 10px;
+      font-family: var(--mono);
+      font-size: 11.5px;
+      color: var(--text-muted);
+    }
+    .meta-items {
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+    .badge {
+      padding: 2px 7px;
+      border-radius: 5px;
+      font-weight: 500;
+      font-size: 10.5px;
+      letter-spacing: 0.02em;
+    }
+    .badge.hit { background: var(--emerald-soft); color: var(--emerald); }
+    .badge.miss { background: var(--bg-muted); color: var(--text-secondary); }
+    .badge.abstain { background: var(--rose-soft); color: var(--rose); }
+    .badge.warn { background: var(--amber-soft); color: var(--amber); }
+
+    .meta-actions {
+      display: flex;
+      gap: 6px;
+    }
+    .tiny-btn {
+      border: none;
+      background: transparent;
+      color: var(--text-muted);
+      font-family: var(--sans);
+      font-size: 12px;
+      cursor: pointer;
+      padding: 3px 6px;
+      border-radius: 5px;
+    }
+    .tiny-btn:hover { background: var(--bg-muted); color: var(--text); }
+
+    /* Sources & Trace */
+    .disclosure {
+      margin-top: 12px;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      background: var(--bg-subtle);
+      overflow: hidden;
+    }
+    .disclosure summary {
+      padding: 9px 14px;
+      font-size: 12.5px;
+      font-weight: 500;
+      color: var(--text-secondary);
+      cursor: pointer;
+      list-style: none;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    .disclosure summary::-webkit-details-marker { display: none; }
+    .disclosure summary:hover { color: var(--text); }
+    .disclosure-body {
+      border-top: 1px solid var(--border);
+      background: #fff;
+      padding: 12px 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+    .source-card {
+      padding: 10px 12px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      transition: border-color 0.2s, background 0.2s;
+    }
+    .source-card.highlight {
+      border-color: var(--link);
+      background: var(--link-soft);
+    }
+    .source-card-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 4px;
+      font-size: 12px;
+    }
+    .source-title { font-weight: 600; color: var(--text); }
+    .source-score { font-family: var(--mono); font-size: 11px; color: var(--text-muted); }
+    .source-excerpt { font-size: 12.5px; color: var(--text-secondary); line-height: 1.55; }
+
+    .trace-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-family: var(--mono);
+      font-size: 11.5px;
+    }
+    .trace-table th {
+      text-align: left;
+      color: var(--text-muted);
+      font-weight: 500;
+      padding: 4px 6px 8px;
+      border-bottom: 1px solid var(--border);
+    }
+    .trace-table td {
+      padding: 7px 6px;
+      border-bottom: 1px solid var(--bg-muted);
+      color: var(--text-secondary);
+    }
+
+    /* Sticky bottom composer when thread has messages */
+    .bottom-composer {
+      padding: 14px 28px 22px;
+      background: linear-gradient(180deg, rgba(255,255,255,0) 0%, #fff 30%);
+      flex-shrink: 0;
+    }
+
+    /* SOURCES & METRICS VIEWS */
+    .page-scroll {
+      flex: 1;
+      overflow-y: auto;
+      padding: 36px 40px;
+    }
+    .page-container {
+      max-width: 900px;
+      margin: 0 auto;
+    }
+    .page-header {
+      margin-bottom: 28px;
+    }
+    .page-header h2 {
+      font-family: var(--serif);
+      font-size: 30px;
+      font-weight: 500;
+      letter-spacing: -0.02em;
+      margin-bottom: 6px;
+    }
+    .page-header p {
+      color: var(--text-muted);
+      font-size: 14px;
+    }
+
+    .upload-card {
+      display: block;
+      width: 100%;
+      border: 1.5px dashed var(--border-strong);
+      border-radius: 12px;
+      background: var(--bg-subtle);
+      padding: 30px 24px;
+      text-align: center;
+      cursor: pointer;
+      transition: all 0.15s;
+      margin-bottom: 28px;
+    }
+    .upload-card:hover, .upload-card.dragover {
+      border-color: var(--text);
+      background: var(--bg-muted);
+    }
+    .upload-card input { display: none; }
+    .upload-card h3 { font-size: 14.5px; font-weight: 600; margin-bottom: 4px; }
+    .upload-card p { font-size: 13px; color: var(--text-muted); }
+
+    table.data-table {
+      width: 100%;
+      border-collapse: collapse;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      overflow: hidden;
+    }
+    table.data-table th {
+      text-align: left;
+      font-size: 11.5px;
+      font-weight: 500;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: var(--text-muted);
+      background: var(--bg-subtle);
+      padding: 11px 16px;
+      border-bottom: 1px solid var(--border);
+    }
+    table.data-table td {
+      padding: 13px 16px;
+      border-bottom: 1px solid var(--border);
+      font-size: 13.5px;
+      color: var(--text);
+    }
+    table.data-table tr:last-child td { border-bottom: none; }
+    .btn-danger-ghost {
+      border: 1px solid transparent;
+      background: transparent;
+      color: var(--rose);
+      font-size: 12.5px;
+      font-weight: 500;
+      padding: 4px 9px;
+      border-radius: 6px;
+      cursor: pointer;
+    }
+    .btn-danger-ghost:hover { background: var(--rose-soft); border-color: #fecdd3; }
+
+    /* Stripe-style KPI grid */
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 16px;
+      margin-bottom: 24px;
+    }
+    .kpi-card {
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 20px 22px;
+      background: #fff;
+      box-shadow: var(--shadow-sm);
+    }
+    .kpi-label { font-size: 12.5px; color: var(--text-muted); font-weight: 500; margin-bottom: 8px; }
+    .kpi-value { font-family: var(--mono); font-size: 26px; font-weight: 600; letter-spacing: -0.02em; color: var(--text); }
+    .kpi-sub { font-size: 12px; color: var(--text-faint); margin-top: 6px; }
+
+    /* Toast */
+    #toast-root {
+      position: fixed;
+      bottom: 22px;
+      right: 22px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      z-index: 100;
+    }
+    .toast {
+      background: var(--text);
+      color: #fff;
+      padding: 10px 15px;
+      border-radius: 9px;
+      font-size: 13px;
+      box-shadow: var(--shadow-md);
+      max-width: 360px;
+    }
+    .toast.err { background: var(--rose); }
+
+    @media (max-width: 820px) {
+      body { grid-template-columns: 1fr; }
+      aside { display: none; }
+      .kpi-grid { grid-template-columns: 1fr 1fr; }
+    }
+  </style>
+</head>
+<body>
+  <aside>
+    <div class="brand">
+      <div class="brand-mark">H</div>
+      <div class="brand-name">Hybrid RAG</div>
+    </div>
+
+    <nav>
+      <button class="nav-btn active" data-view="ask">
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
+        Ask
+      </button>
+      <button class="nav-btn" data-view="sources">
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg>
+        Sources
+        <span class="nav-count" id="nav-doc-count">0</span>
+      </button>
+      <button class="nav-btn" data-view="metrics">
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><path d="M3 3v18h18"/><path d="m19 9-5 5-4-4-3 3"/></svg>
+        Metrics
+      </button>
+    </nav>
+
+    <div class="sidebar-divider"></div>
+    <div class="sidebar-section-label">Query Options</div>
+    <div class="mini-controls">
+      <div class="ctrl-field">
+        <label for="tenant-id">Tenant</label>
+        <input type="text" id="tenant-id" value="default" />
+      </div>
+      <div class="ctrl-field">
+        <label for="source-filter">Scope</label>
+        <select id="source-filter"><option value="">All sources</option></select>
+      </div>
+      <div class="ctrl-field">
+        <label for="top-k"><span>Top-K</span><span id="top-k-val" style="font-family:var(--mono)">5</span></label>
+        <input type="range" id="top-k" min="1" max="10" value="5" style="width:100%;accent-color:#111827;" />
+      </div>
+      <label class="check-row"><input type="checkbox" id="use-cache" checked /> Semantic cache</label>
+      <label class="check-row"><input type="checkbox" id="use-rewrite" checked /> Query rewriting</label>
+      <label class="check-row"><input type="checkbox" id="use-stream" checked /> Stream tokens</label>
+    </div>
+
+    <div class="sidebar-bottom">
+      <div class="service-line">
+        <span>Qdrant</span>
+        <span class="status-dot"><span class="dot" id="dot-qdrant"></span><span id="lbl-qdrant">—</span></span>
+      </div>
+      <div class="service-line">
+        <span>Redis Stack</span>
+        <span class="status-dot"><span class="dot" id="dot-redis"></span><span id="lbl-redis">—</span></span>
+      </div>
+      <a class="api-link" href="/docs" target="_blank" rel="noopener">
+        <span>OpenAPI Reference</span>
+        <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/><polyline points="15 3 21 3 21 9"/><line x1="10" y1="14" x2="21" y2="3"/></svg>
+      </a>
+    </div>
+  </aside>
+
+  <main>
+    <!-- ASK VIEW -->
+    <section class="view active" id="view-ask">
+      <div class="topbar">
+        <div class="topbar-meta">
+          <span class="mono-tag" id="top-version">v2.0.0</span>
+          <span id="top-config">RRF k=60 · Abstention &lt; 0.35</span>
+        </div>
+        <div style="display:flex;align-items:center;gap:8px;">
+          <button class="btn-ghost" id="topbar-upload-btn" type="button">+ Upload PDF</button>
+          <button class="btn-ghost" id="new-chat-btn" type="button">New thread</button>
+        </div>
+      </div>
+
+      <div id="active-job-banner" style="display:none;padding:9px 32px;background:#eff6ff;border-bottom:1px solid #bfdbfe;color:#1e40af;font-size:12.5px;align-items:center;gap:8px;flex-shrink:0;">
+        <div class="spinner" style="border-top-color:#2563eb;width:12px;height:12px;"></div>
+        <span id="active-job-text">Processing document...</span>
+      </div>
+      <div id="chat-scroll">
+        <div class="column" id="ask-column">
+          <div class="hero" id="hero">
+            <h1>Ask your documents anything.</h1>
+            <p>Grounded answers retrieved with Qdrant + BM25, fused via RRF, reranked by BGE, and gated against hallucinations.</p>
+            <form class="composer-box" id="hero-form">
+              <button class="tiny-btn" type="button" id="hero-attach-btn" title="Upload PDF, Markdown, DOCX, TXT" style="padding:6px;display:grid;place-items:center;">
+                <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="m21.44 11.05-9.19 9.19a6 6 0 0 1-8.49-8.49l8.57-8.57A4 4 0 1 1 18 8.84l-8.59 8.57a2 2 0 0 1-2.83-2.83l8.49-8.48"/></svg>
+              </button>
+              <input type="text" id="hero-input" placeholder="Ask a question across your indexed sources..." autocomplete="off" required />
+              <button class="submit-btn" type="submit">Ask</button>
+            </form>
+            <div class="starters">
+              <button class="starter-pill" data-q="Summarize the key findings and metrics from my uploaded documents.">Summarize key findings</button>
+              <button class="starter-pill" data-q="What risks, caveats, or limitations are mentioned?">Identify risks &amp; limits</button>
+              <button class="starter-pill" data-q="Compare any numbers, tables, or KPIs across pages.">Compare tables &amp; KPIs</button>
+              <button class="starter-pill" data-q="What is the Q3 2029 revenue forecast for the Mars subsidiary?">Test abstention gate</button>
+            </div>
+          </div>
+          <div class="thread" id="thread" style="display:none;"></div>
+        </div>
+      </div>
+
+      <div class="bottom-composer" id="bottom-composer" style="display:none;">
+        <div class="column">
+          <form class="composer-box" id="follow-form">
+            <button class="tiny-btn" type="button" id="follow-attach-btn" title="Upload PDF, Markdown, DOCX, TXT" style="padding:6px;display:grid;place-items:center;">
+              <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="m21.44 11.05-9.19 9.19a6 6 0 0 1-8.49-8.49l8.57-8.57A4 4 0 1 1 18 8.84l-8.59 8.57a2 2 0 0 1-2.83-2.83l8.49-8.48"/></svg>
+            </button>
+            <input type="text" id="follow-input" placeholder="Ask a follow-up question..." autocomplete="off" required />
+            <button class="submit-btn" id="follow-btn" type="submit">Send</button>
+          </form>
+        </div>
+      </div>
+    </section>
+
+    <!-- SOURCES VIEW -->
+    <section class="view" id="view-sources">
+      <div class="topbar">
+        <div class="topbar-meta">Knowledge Base · SHA-256 Atomic Dual-Index Sync</div>
+        <button class="btn-ghost" onclick="refreshAll()">Refresh</button>
+      </div>
+      <div class="page-scroll">
+        <div class="page-container">
+          <div class="page-header">
+            <h2>Sources</h2>
+            <p>Upload PDFs, Markdown, DOCX, TXT, or HTML. Parsed with Docling and atomically synced into Qdrant and BM25+.</p>
+          </div>
+          <div id="sources-job-banner" style="display:none;margin-bottom:16px;padding:11px 14px;border-radius:9px;background:#eff6ff;border:1px solid #bfdbfe;color:#1e40af;font-size:13px;align-items:center;gap:9px;">
+            <div class="spinner" style="border-top-color:#2563eb;width:13px;height:13px;"></div>
+            <span id="sources-job-text">Processing document...</span>
+          </div>
+
+          <label class="upload-card" id="dropzone">
+            <input type="file" id="file-input" accept=".pdf,.md,.markdown,.txt,.docx,.html,.htm" />
+            <h3>Click to upload or drag &amp; drop a document</h3>
+            <p id="upload-label">Background async job (HTTP 202) · Deduplicates unchanged chunks automatically</p>
+          </label>
+
+          <table class="data-table">
+            <thead>
+              <tr>
+                <th>Document</th>
+                <th>Indexed Chunks</th>
+                <th>Indexes</th>
+                <th style="text-align:right">Action</th>
+              </tr>
+            </thead>
+            <tbody id="sources-tbody">
+              <tr><td colspan="4" style="text-align:center;color:var(--text-muted);padding:28px;">No documents indexed yet. Upload one above to begin.</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- METRICS VIEW -->
+    <section class="view" id="view-metrics">
+      <div class="topbar">
+        <div class="topbar-meta">FinOps &amp; Latency Telemetry · <span class="mono-tag" id="state-backend">redis</span></div>
+        <button class="btn-ghost" onclick="refreshAll()">Refresh</button>
+      </div>
+      <div class="page-scroll">
+        <div class="page-container">
+          <div class="page-header">
+            <h2>Metrics</h2>
+            <p>Real-time telemetry persisted in Redis across restarts and workers.</p>
+          </div>
+          <div class="kpi-grid">
+            <div class="kpi-card"><div class="kpi-label">Total Queries</div><div class="kpi-value" id="k-total">0</div><div class="kpi-sub" id="k-abstain">0 abstained</div></div>
+            <div class="kpi-card"><div class="kpi-label">Semantic Cache Hit Rate</div><div class="kpi-value" id="k-hit">0.0%</div><div class="kpi-sub" id="k-hit-raw">0 hits / 0 misses</div></div>
+            <div class="kpi-card"><div class="kpi-label">Total LLM Spend</div><div class="kpi-value" id="k-cost">$0.0000</div><div class="kpi-sub" id="k-tokens">0 tokens</div></div>
+            <div class="kpi-card"><div class="kpi-label">p50 Latency</div><div class="kpi-value" id="k-p50">0 ms</div><div class="kpi-sub">Median end-to-end</div></div>
+            <div class="kpi-card"><div class="kpi-label">p95 Latency</div><div class="kpi-value" id="k-p95">0 ms</div><div class="kpi-sub">Tail latency target</div></div>
+            <div class="kpi-card"><div class="kpi-label">Injection Guard Redactions</div><div class="kpi-value" id="k-inj">0</div><div class="kpi-sub" id="k-jobs">0 active jobs</div></div>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <div id="toast-root"></div>
+
+  <script>
+    const hero = document.getElementById("hero");
+    const thread = document.getElementById("thread");
+    const bottomComposer = document.getElementById("bottom-composer");
+    const chatScroll = document.getElementById("chat-scroll");
+    const topKInput = document.getElementById("top-k");
+    const topKVal = document.getElementById("top-k-val");
+    const sourceFilter = document.getElementById("source-filter");
+    const dropzone = document.getElementById("dropzone");
+    const fileInput = document.getElementById("file-input");
+
+    function esc(s) {
+      const d = document.createElement("div");
+      d.textContent = s ?? "";
+      return d.innerHTML;
+    }
+
+    function toast(msg, isErr = false) {
+      const el = document.createElement("div");
+      el.className = `toast ${isErr ? "err" : ""}`;
+      el.textContent = msg;
+      document.getElementById("toast-root").appendChild(el);
+      setTimeout(() => el.remove(), 4200);
+    }
+
+    // Minimal safe Markdown renderer + clickable [Source § Page] citation pills
+    function renderMarkdown(text, turnId) {
+      let html = esc(text);
+      html = html.replace(/`([^`]+)`/g, "<code>$1</code>");
+      html = html.replace(/\*\*([^*]+)\*\*/g, "<strong>$1</strong>");
+      html = html.replace(/\[([^\]§]+§\s*\d+)\]/g, (_, label) => {
+        const clean = label.trim();
+        return `<button type="button" class="cite-link" onclick="jumpToCitation('${turnId}','${clean.replace(/'/g, "\\'")}')">${clean}</button>`;
+      });
+
+      const lines = html.split("\n");
+      let out = [];
+      let inList = false;
+      for (const raw of lines) {
+        const line = raw.trim();
+        if (line.startsWith("- ") || line.startsWith("* ")) {
+          if (!inList) { out.push("<ul>"); inList = true; }
+          out.push(`<li>${line.slice(2)}</li>`);
+        } else {
+          if (inList) { out.push("</ul>"); inList = false; }
+          if (line) out.push(`<p>${line}</p>`);
+        }
+      }
+      if (inList) out.push("</ul>");
+      return out.join("");
+    }
+
+    window.jumpToCitation = (turnId, label) => {
+      const box = document.getElementById(`src-box-${turnId}`);
+      if (!box) return;
+      box.open = true;
+      box.querySelectorAll(".source-card").forEach(c => c.classList.remove("highlight"));
+      const target = box.querySelector(`[data-label="${CSS.escape(label)}"]`);
+      if (target) {
+        target.classList.add("highlight");
+        target.scrollIntoView({ behavior: "smooth", block: "nearest" });
+      }
+    };
+
+    // Navigation
+    document.querySelectorAll(".nav-btn").forEach(btn => {
+      btn.addEventListener("click", () => {
+        document.querySelectorAll(".nav-btn").forEach(b => b.classList.remove("active"));
+        document.querySelectorAll(".view").forEach(v => v.classList.remove("active"));
+        btn.classList.add("active");
+        document.getElementById(`view-${btn.dataset.view}`).classList.add("active");
+        refreshAll();
+      });
+    });
+
+    topKInput.addEventListener("input", () => { topKVal.textContent = topKInput.value; });
+
+    document.getElementById("new-chat-btn").addEventListener("click", () => {
+      thread.innerHTML = "";
+      thread.style.display = "none";
+      bottomComposer.style.display = "none";
+      hero.style.display = "block";
+      document.getElementById("hero-input").focus();
+    });
+
+    document.querySelectorAll(".starter-pill").forEach(p => {
+      p.addEventListener("click", () => submitQuery(p.dataset.q));
+    });
+
+    document.getElementById("hero-form").addEventListener("submit", e => {
+      e.preventDefault();
+      const q = document.getElementById("hero-input").value.trim();
+      document.getElementById("hero-input").value = "";
+      if (q) submitQuery(q);
+    });
+
+    document.getElementById("follow-form").addEventListener("submit", e => {
+      e.preventDefault();
+      const q = document.getElementById("follow-input").value.trim();
+      document.getElementById("follow-input").value = "";
+      if (q) submitQuery(q);
+    });
+
+    // Upload handling
+    async function handleUpload(file) {
+      if (!file) return;
+      const lbl = document.getElementById("upload-label");
+      lbl.textContent = `Uploading ${file.name}...`;
+      try {
+        const tenantId = document.getElementById("tenant-id").value.trim() || "default";
+        const form = new FormData();
+        form.append("file", file);
+        form.append("tenant_id", tenantId);
+        const res = await fetch("/ingest", { method: "POST", body: form });
+        const job = await res.json();
+        if (!res.ok) throw new Error(job.detail || "Upload failed");
+
+        if (res.status === 202 && job.job_id) {
+          lbl.textContent = `Processing ${file.name} (job ${job.job_id})...`;
+          let cur = job;
+          for (let i = 0; i < 120; i++) {
+            await new Promise(r => setTimeout(r, 1500));
+            cur = await fetch(`/jobs/${job.job_id}`).then(r => r.json());
+            if (cur.status === "completed" || cur.status === "failed") break;
+          }
+          if (cur.status === "failed") throw new Error(cur.error || "Job failed");
+          const r = cur.result;
+          toast(`Indexed ${r.source}: +${r.inserted} new, ${r.skipped_duplicates} skipped, -${r.deleted_stale} stale`);
+        }
+        lbl.textContent = "Background async job (HTTP 202) · Deduplicates unchanged chunks automatically";
+        fileInput.value = "";
+        await refreshAll();
+      } catch (err) {
+        lbl.textContent = "Background async job (HTTP 202) · Deduplicates unchanged chunks automatically";
+        toast(`Upload failed: ${err.message}`, true);
+      }
+    }
+
+    fileInput.addEventListener("change", () => handleUpload(fileInput.files[0]));
+    ["topbar-upload-btn", "hero-attach-btn", "follow-attach-btn"].forEach(id => {
+      const btn = document.getElementById(id);
+      if (btn) btn.addEventListener("click", () => fileInput.click());
+    });
+    dropzone.addEventListener("dragover", e => { e.preventDefault(); dropzone.classList.add("dragover"); });
+    dropzone.addEventListener("dragleave", () => dropzone.classList.remove("dragover"));
+    dropzone.addEventListener("drop", e => {
+      e.preventDefault();
+      dropzone.classList.remove("dragover");
+      handleUpload(e.dataTransfer.files[0]);
+    });
+
+    async function deleteDoc(name) {
+      try {
+        const res = await fetch(`/documents/${encodeURIComponent(name)}`, { method: "DELETE" });
+        if (!res.ok) throw new Error(await res.text());
+        toast(`Deleted ${name}`);
+        await refreshAll();
+      } catch (err) {
+        toast(`Delete failed: ${err.message}`, true);
+      }
+    }
+
+    async function refreshAll() {
+      try {
+        const h = await fetch("/health").then(r => r.json());
+        document.getElementById("dot-qdrant").className = `dot ${h.qdrant ? "ok" : "err"}`;
+        document.getElementById("lbl-qdrant").textContent = h.qdrant ? "ok" : "down";
+        document.getElementById("dot-redis").className = `dot ${h.redis ? "ok" : "err"}`;
+        document.getElementById("lbl-redis").textContent = h.redis ? "ok" : "down";
+        document.getElementById("top-version").textContent = `v${h.version || "2.0.0"}`;
+        document.getElementById("top-config").textContent = `RRF k=${h.rrf_k} · Abstention < ${h.abstention_threshold}`;
+      } catch {}
+
+      try {
+        const d = await fetch("/documents").then(r => r.json());
+        const docs = d.documents || {};
+        const names = Object.keys(docs);
+        document.getElementById("nav-doc-count").textContent = String(names.length);
+
+        const prev = sourceFilter.value;
+        sourceFilter.innerHTML = '<option value="">All sources</option>' +
+          names.map(n => `<option value="${esc(n)}">${esc(n)}</option>`).join("");
+        if (names.includes(prev)) sourceFilter.value = prev;
+
+        const tbody = document.getElementById("sources-tbody");
+        if (!names.length) {
+          tbody.innerHTML = '<tr><td colspan="4" style="text-align:center;color:var(--text-muted);padding:28px;">No documents indexed yet. Upload one above to begin.</td></tr>';
+        } else {
+          tbody.innerHTML = names.map(name => `
+            <tr>
+              <td style="font-weight:500">${esc(name)}</td>
+              <td style="font-family:var(--mono);font-size:12.5px;color:var(--text-secondary)">${docs[name]}</td>
+              <td><span class="mono-tag">Qdrant + BM25+</span></td>
+              <td style="text-align:right">
+                <button class="btn-danger-ghost" onclick="deleteDoc('${esc(name).replace(/'/g, "\\'")}')">Delete</button>
+              </td>
+            </tr>
+          `).join("");
+        }
+      } catch {}
+
+      try {
+        const j = await fetch("/jobs").then(r => r.json());
+        const running = (j.jobs || []).filter(x => x.status === "queued" || x.status === "running");
+        const b1 = document.getElementById("active-job-banner");
+        const b2 = document.getElementById("sources-job-banner");
+        if (running.length) {
+          const names = [...new Set(running.map(x => x.source))].join(", ");
+          const msg = `Indexing ${names} (${running.length} active job${running.length > 1 ? "s" : ""}) — first PDF downloads Docling/BGE models once…`;
+          if (b1) { b1.style.display = "flex"; document.getElementById("active-job-text").textContent = msg; }
+          if (b2) { b2.style.display = "flex"; document.getElementById("sources-job-text").textContent = msg; }
+        } else {
+          if (b1) b1.style.display = "none";
+          if (b2) b2.style.display = "none";
+        }
+      } catch {}
+
+      try {
+        const m = await fetch("/metrics").then(r => r.json());
+        document.getElementById("state-backend").textContent = m.state_backend || "redis";
+        document.getElementById("k-total").textContent = String(m.total_queries || 0);
+        document.getElementById("k-abstain").textContent = `${m.abstentions || 0} abstained`;
+        document.getElementById("k-hit").textContent = `${((m.cache_hit_rate || 0) * 100).toFixed(1)}%`;
+        document.getElementById("k-hit-raw").textContent = `${m.cache_hits || 0} hits / ${m.cache_misses || 0} misses`;
+        document.getElementById("k-cost").textContent = `$${Number(m.total_cost_usd || 0).toFixed(5)}`;
+        document.getElementById("k-tokens").textContent = `${m.total_tokens || 0} tokens`;
+        document.getElementById("k-p50").textContent = `${Number(m.latency_p50_ms || 0).toFixed(0)} ms`;
+        document.getElementById("k-p95").textContent = `${Number(m.latency_p95_ms || 0).toFixed(0)} ms`;
+        document.getElementById("k-inj").textContent = String(m.injection_flags || 0);
+        document.getElementById("k-jobs").textContent = `${m.active_jobs || 0} active jobs`;
+      } catch {}
+    }
+
+    let turnSeq = 0;
+
+    async function submitQuery(q) {
+      hero.style.display = "none";
+      thread.style.display = "flex";
+      bottomComposer.style.display = "block";
+
+      const turnId = `t${++turnSeq}`;
+      const turnEl = document.createElement("div");
+      turnEl.innerHTML = `
+        <h2 class="question-heading">${esc(q)}</h2>
+        <div class="answer-content" id="ans-${turnId}">
+          <div class="loading-row"><div class="spinner"></div><span>Searching knowledge base...</span></div>
+        </div>
+        <div id="meta-${turnId}"></div>
+      `;
+      thread.appendChild(turnEl);
+      chatScroll.scrollTop = chatScroll.scrollHeight;
+
+      const payload = {
+        query: q,
+        source_filter: sourceFilter.value || null,
+        tenant_id: document.getElementById("tenant-id").value.trim() || "default",
+        top_k: Number(topKInput.value),
+        use_cache: document.getElementById("use-cache").checked,
+        use_query_rewriting: document.getElementById("use-rewrite").checked
+      };
+
+      const ansEl = document.getElementById(`ans-${turnId}`);
+      const metaEl = document.getElementById(`meta-${turnId}`);
+
+      try {
+        if (document.getElementById("use-stream").checked) {
+          const res = await fetch("/query/stream", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify(payload)
+          });
+          if (!res.ok) {
+            const err = await res.json().catch(() => ({}));
+            throw new Error(err.detail || "Request failed");
+          }
+          let streamed = "";
+          let buffer = "";
+          const reader = res.body.getReader();
+          const decoder = new TextDecoder();
+          while (true) {
+            const { value, done } = await reader.read();
+            if (done) break;
+            buffer += decoder.decode(value, { stream: true });
+            const blocks = buffer.split("\n\n");
+            buffer = blocks.pop() || "";
+            for (const block of blocks) {
+              const lines = block.split("\n");
+              const evLine = lines.find(l => l.startsWith("event: "));
+              const dataLine = lines.find(l => l.startsWith("data: "));
+              if (!evLine || !dataLine) continue;
+              const ev = evLine.slice(7).trim();
+              const data = JSON.parse(dataLine.slice(6));
+              if (ev === "stage") {
+                ansEl.innerHTML = `<div class="loading-row"><div class="spinner"></div><span>${esc(data.stage)}...</span></div>`;
+              } else if (ev === "token") {
+                streamed += data.text;
+                ansEl.innerHTML = renderMarkdown(streamed, turnId);
+                chatScroll.scrollTop = chatScroll.scrollHeight;
+              } else if (ev === "done") {
+                renderFinal(turnId, ansEl, metaEl, data);
+              } else if (ev === "error") {
+                throw new Error(data.detail || "Stream error");
+              }
+            }
+          }
+        } else {
+          const res = await fetch("/query", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify(payload)
+          });
+          const data = await res.json();
+          if (!res.ok) throw new Error(data.detail || "Request failed");
+          renderFinal(turnId, ansEl, metaEl, data);
+        }
+        await refreshAll();
+      } catch (err) {
+        ansEl.innerHTML = `<p style="color:var(--rose)">Error: ${esc(err.message)}</p>`;
+      }
+    }
+
+    function renderFinal(turnId, ansEl, metaEl, data) {
+      ansEl.innerHTML = renderMarkdown(data.answer, turnId);
+      const t = data.telemetry || {};
+      const cacheBadge = t.cache_status === "HIT"
+        ? `<span class="badge hit">CACHE HIT${t.cache_similarity != null ? ` ${Number(t.cache_similarity).toFixed(3)}` : ""}</span>`
+        : `<span class="badge miss">CACHE MISS</span>`;
+      const abstainBadge = t.abstained ? `<span class="badge abstain">ABSTAINED</span>` : "";
+      const injBadge = (t.injection_flags || 0) > 0 ? `<span class="badge warn">${t.injection_flags} REDACTED</span>` : "";
+
+      let sourcesHtml = "";
+      if (data.citations && data.citations.length) {
+        sourcesHtml = `
+          <details class="disclosure" id="src-box-${turnId}">
+            <summary>
+              <span>${data.citations.length} verified source${data.citations.length > 1 ? "s" : ""}</span>
+              <span style="color:var(--text-faint);font-size:11.5px">View excerpts</span>
+            </summary>
+            <div class="disclosure-body">
+              ${data.citations.map(c => {
+                const key = c.label.replace(/^\[|\]$/g, "").trim();
+                return `
+                  <div class="source-card" data-label="${esc(key)}">
+                    <div class="source-card-top">
+                      <span class="source-title">${esc(key)} · <span style="font-weight:400;color:var(--text-muted)">${esc(c.section || "General")}</span></span>
+                      ${c.rerank_score != null ? `<span class="source-score">rerank ${Number(c.rerank_score).toFixed(3)}</span>` : ""}
+                    </div>
+                    <div class="source-excerpt">${esc(c.snippet)}</div>
+                  </div>
+                `;
+              }).join("")}
+            </div>
+          </details>
+        `;
+      }
+
+      let traceHtml = "";
+      if (data.contexts && data.contexts.length) {
+        traceHtml = `
+          <details class="disclosure">
+            <summary>
+              <span>Retrieval trace</span>
+              <span style="color:var(--text-faint);font-size:11.5px">RRF · BGE Rerank · Gate</span>
+            </summary>
+            <div class="disclosure-body">
+              ${data.expanded_queries && data.expanded_queries.length > 1
+                ? `<div style="font-size:12px;color:var(--text-secondary)"><strong>Expanded queries:</strong> ${data.expanded_queries.map(q => `<span class="mono-tag" style="margin-right:4px">${esc(q)}</span>`).join("")}</div>`
+                : ""}
+              <table class="trace-table">
+                <thead><tr><th>Source</th><th>RRF</th><th>Dense</th><th>BM25+</th><th>Rerank</th></tr></thead>
+                <tbody>
+                  ${data.contexts.map(ctx => `
+                    <tr>
+                      <td>${esc(ctx.source)} § ${ctx.page}</td>
+                      <td>${ctx.rrf_score != null ? Number(ctx.rrf_score).toFixed(4) : "—"}</td>
+                      <td>${ctx.dense_score != null ? Number(ctx.dense_score).toFixed(3) : "—"}</td>
+                      <td>${ctx.bm25_score != null ? Number(ctx.bm25_score).toFixed(2) : "—"}</td>
+                      <td style="font-weight:600;color:var(--text)">${ctx.rerank_score != null ? Number(ctx.rerank_score).toFixed(3) : "—"}</td>
+                    </tr>
+                  `).join("")}
+                </tbody>
+              </table>
+            </div>
+          </details>
+        `;
+      }
+
+      metaEl.innerHTML = `
+        <div class="meta-footer">
+          <div class="meta-items">
+            ${cacheBadge}
+            <span>${Number(t.total_ms || 0).toFixed(0)} ms</span>
+            <span>·</span>
+            <span>${t.total_tokens || 0} tok</span>
+            <span>·</span>
+            <span>$${Number(t.estimated_cost_usd || 0).toFixed(5)}</span>
+            ${t.top_rerank_score != null ? `<span>·</span><span>score ${Number(t.top_rerank_score).toFixed(3)}</span>` : ""}
+            ${abstainBadge}
+            ${injBadge}
+          </div>
+          <div class="meta-actions">
+            <button type="button" class="tiny-btn" onclick="copyAnswer('${turnId}')">Copy</button>
+          </div>
+        </div>
+        ${sourcesHtml}
+        ${traceHtml}
+      `;
+      window[`_ans_${turnId}`] = data.answer;
+      chatScroll.scrollTop = chatScroll.scrollHeight;
+    }
+
+    window.copyAnswer = async (turnId) => {
+      try {
+        await navigator.clipboard.writeText(window[`_ans_${turnId}`] || "");
+        toast("Copied answer to clipboard");
+      } catch {
+        toast("Clipboard unavailable", true);
+      }
+    };
+
+    refreshAll();
+    setInterval(refreshAll, 15000);
+  </script>
+</body>
+</html>

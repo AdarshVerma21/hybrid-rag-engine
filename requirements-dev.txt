@@ -1,0 +1,8 @@
+# Evaluation & Testing Dependencies
+ragas>=0.2.0
+datasets>=3.0.0
+langchain-openai>=0.2.0
+langchain-community>=0.3.0
+pytest>=8.3.0
+pytest-asyncio>=0.24.0
+ruff>=0.7.0
