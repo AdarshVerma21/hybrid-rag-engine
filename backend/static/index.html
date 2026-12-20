@@ -915,7 +915,7 @@
       let html = esc(text);
       html = html.replace(/`([^`]+)`/g, "<code>$1</code>");
       html = html.replace(/\*\*([^*]+)\*\*/g, "<strong>$1</strong>");
-      html = html.replace(/\[([^\]§]+§\s*\d+)\]/g, (_, label) => {
+      html = html.replace(/[\[【]([^\]】§]+§\s*\d+)[\]】]/g, (_, label) => {
         const clean = label.trim();
         return `<button type="button" class="cite-link" onclick="jumpToCitation('${turnId}','${clean.replace(/'/g, "\\'")}')">${clean}</button>`;
       });
