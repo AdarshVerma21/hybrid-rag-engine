@@ -383,6 +383,49 @@
       background: var(--bg-subtle);
     }
 
+    /* Inline indexed PDF chip strip inside Ask view */
+    .source-chips {
+      margin-top: 12px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 6px;
+      justify-content: center;
+    }
+    .source-chips.left { justify-content: flex-start; margin-top: 9px; }
+    .doc-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 4px 10px;
+      border-radius: 99px;
+      border: 1px solid var(--border);
+      background: var(--bg-subtle);
+      color: var(--text-secondary);
+      font-size: 11.5px;
+      font-family: var(--mono);
+      cursor: pointer;
+      transition: all 0.12s;
+      max-width: 240px;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+    .doc-chip:hover { border-color: var(--border-strong); color: var(--text); }
+    .doc-chip.active {
+      background: var(--text);
+      color: #fff;
+      border-color: var(--text);
+    }
+    .doc-chip.add {
+      background: #fff;
+      color: var(--link);
+      border-color: var(--link-border);
+      font-family: var(--sans);
+      font-weight: 500;
+    }
+    .doc-chip.add:hover { background: var(--link-soft); }
+
     /* Thread turns */
     .thread {
       display: flex;
@@ -794,6 +837,7 @@
               <input type="text" id="hero-input" placeholder="Ask a question across your indexed sources..." autocomplete="off" required />
               <button class="submit-btn" type="submit">Ask</button>
             </form>
+            <div class="source-chips" id="hero-source-chips"></div>
             <div class="starters">
               <button class="starter-pill" data-q="Summarize the key findings and metrics from my uploaded documents.">Summarize key findings</button>
               <button class="starter-pill" data-q="What risks, caveats, or limitations are mentioned?">Identify risks &amp; limits</button>
@@ -814,6 +858,7 @@
             <input type="text" id="follow-input" placeholder="Ask a follow-up question..." autocomplete="off" required />
             <button class="submit-btn" id="follow-btn" type="submit">Send</button>
           </form>
+          <div class="source-chips left" id="follow-source-chips"></div>
         </div>
       </div>
     </section>
@@ -1024,6 +1069,20 @@
     }
 
     fileInput.addEventListener("change", () => handleUpload(fileInput.files[0]));
+    window.setScope = (name) => {
+      sourceFilter.value = name;
+      refreshAll();
+    };
+    sourceFilter.addEventListener("change", () => refreshAll());
+    // Allow dragging & dropping a PDF anywhere on the Ask view
+    const askView = document.getElementById("view-ask");
+    askView.addEventListener("dragover", e => { e.preventDefault(); });
+    askView.addEventListener("drop", e => {
+      e.preventDefault();
+      if (e.dataTransfer && e.dataTransfer.files && e.dataTransfer.files[0]) {
+        handleUpload(e.dataTransfer.files[0]);
+      }
+    });
     ["topbar-upload-btn", "hero-attach-btn", "follow-attach-btn"].forEach(id => {
       const btn = document.getElementById(id);
       if (btn) btn.addEventListener("click", () => fileInput.click());
@@ -1068,6 +1127,19 @@
         sourceFilter.innerHTML = '<option value="">All sources</option>' +
           names.map(n => `<option value="${esc(n)}">${esc(n)}</option>`).join("");
         if (names.includes(prev)) sourceFilter.value = prev;
+
+        // Render clickable PDF chips right inside Ask view (hero & follow-up)
+        const chipHtml = (names.length
+          ? `<button type="button" class="doc-chip ${!sourceFilter.value ? "active" : ""}" onclick="setScope('')">All (${names.length})</button>` +
+            names.map(n => {
+              const short = n.length > 24 ? n.slice(0, 21) + "…" : n;
+              return `<button type="button" class="doc-chip ${sourceFilter.value === n ? "active" : ""}" title="Scope to ${esc(n)} (${docs[n]} chunks)" onclick="setScope('${esc(n).replace(/'/g, "\\'")}')">${esc(short)}</button>`;
+            }).join("")
+          : "") + `<button type="button" class="doc-chip add" onclick="document.getElementById('file-input').click()">+ Add PDF</button>`;
+        const hc = document.getElementById("hero-source-chips");
+        const fc = document.getElementById("follow-source-chips");
+        if (hc) hc.innerHTML = chipHtml;
+        if (fc) fc.innerHTML = chipHtml;
 
         const tbody = document.getElementById("sources-tbody");
         if (!names.length) {
